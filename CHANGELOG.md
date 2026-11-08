@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `serp_source`: Google redirect URLs (`google.com/goto?url=...`) in organic results are resolved to
+  the target page before fetching; `domain` is recomputed. DataForSEO returned them for every result
+  on Warsaw queries (2026-11-08), which left 7-10 of 10 pages unfetched and brands as google.com.
 - n8n template (`n8n-template/`): Google Sheets in, Google top 10, page reading, search volume and
   traffic via DataForSEO, grouping via OpenRouter, counting in Code nodes, results and costs back to
   the sheet; public template sheet with three analysed examples; Creator Hub description.

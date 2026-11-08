@@ -42,6 +42,27 @@ def test_dataforseo_payload_is_normalised():
     assert snap.people_also_ask == ["Q1?"] and snap.related_searches == ["desk ikea"]
 
 
+def test_google_redirect_urls_are_resolved_to_targets():
+    from intent_labeler.core.types import Result
+    snap = Snapshot(source="serp", results=[
+        Result(result_id="r01", url="https://google.com/goto?url=CAES", domain="google.com"),
+        Result(result_id="r02", url="https://b.test/page", domain="b.test"),
+        Result(result_id="r03", url="https://www.google.com/goto?url=FAIL", domain="google.com"),
+    ])
+    calls = []
+
+    def resolver(url):
+        calls.append(url)
+        if "FAIL" in url:
+            raise OSError("down")
+        return "https://www.a.test/x"
+
+    serp_source.resolve_redirects(snap, resolver=resolver)
+    assert snap.results[0].url == "https://www.a.test/x" and snap.results[0].domain == "www.a.test"
+    assert snap.results[1].url == "https://b.test/page" and len(calls) == 2
+    assert snap.results[2].url.startswith("https://www.google.com/goto")  # kept, fetch step reports it
+
+
 def test_snapshot_roundtrip_ignores_unknown_keys(snapshot):
     data = snapshot.to_dict()
     data["extra"] = 1

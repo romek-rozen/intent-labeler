@@ -49,7 +49,9 @@ def load_snapshot(args) -> Snapshot:
     if args.urls:
         urls = args.urls.read_text(encoding="utf-8").splitlines()
         return page_source.snapshot_from_urls(urls, language=args.language)
-    return Snapshot.from_dict(json.loads(args.snapshot.read_text(encoding="utf-8")))
+    # Snapshots saved before redirects were resolved still carry google.com/goto URLs.
+    snapshot = Snapshot.from_dict(json.loads(args.snapshot.read_text(encoding="utf-8")))
+    return snapshot if args.no_fetch else serp_source.resolve_redirects(snapshot)
 
 
 def main(argv: list[str] | None = None) -> int:

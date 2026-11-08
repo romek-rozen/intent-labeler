@@ -9,6 +9,7 @@ import urllib.request
 from intent_labeler.core.config import load_dotenv
 from intent_labeler.core.types import Snapshot
 from intent_labeler.features.serp_source.normalize import snapshot_from_dataforseo
+from intent_labeler.features.serp_source.redirects import resolve_redirects
 
 ENDPOINT = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced"
 # The method reads the first page of Google: ten organic results.
@@ -54,7 +55,7 @@ def fetch_snapshot(keyword: str, *, location_code: int = 2840, language_code: st
     """Fetch and normalise. Default location 2840 = United States."""
     raw = fetch_raw(keyword, location_code=location_code,
                     language_code=language_code, depth=depth)
-    snapshot = snapshot_from_dataforseo(raw, language=language_code, max_results=depth)
+    snapshot = resolve_redirects(snapshot_from_dataforseo(raw, language=language_code, max_results=depth))
     snapshot.location = str(location_code)
     snapshot.costs["serp"] = float(raw["tasks"][0].get("cost") or 0)
     return snapshot

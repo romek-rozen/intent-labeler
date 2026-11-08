@@ -27,6 +27,7 @@ flowchart LR
 |---|---|
 | `fetch_snapshot(keyword, location_code=2840, language_code="en", depth=10)` | live call + normalisation |
 | `snapshot_from_dataforseo(payload, language, max_results=10)` | normalise a saved raw response (offline) |
+| `resolve_redirects(snapshot, resolver=follow)` | replaces `google.com/goto?url=...` results with the page they redirect to and recomputes `domain` |
 | `credentials()` | Basic-auth token; shared with `traffic` |
 
 ## Output
@@ -47,6 +48,13 @@ but takes minutes). The reported `cost` is stored in `snapshot.costs["serp"]`.
 - Location codes: 2616 Poland, 2840 United States, 2826 United Kingdom.
 - Needs `DATAFORSEO_USERNAME` / `DATAFORSEO_PASSWORD`.
 
+- Google redirect URLs are resolved before anything reads them. Measured 2026-11-08: Warsaw
+  (1011419, pl) returned every organic `url` as `google.com/goto?url=...` and every `domain` as
+  `google.com` in 35 of 35 queries; pages were fetched for 0-3 of 10 results and brands showed only
+  google.com. A redirect that cannot be followed keeps its URL and the fetch step records the failure.
+  The CLI also resolves them for saved snapshots (unless `--no-fetch`).
+
 ## Tests
 
-`tests/test_sources.py::test_dataforseo_payload_is_normalised` (offline, fixture payload).
+`tests/test_sources.py::test_dataforseo_payload_is_normalised` (offline, fixture payload),
+`tests/test_sources.py::test_google_redirect_urls_are_resolved_to_targets` (offline, fake resolver).
