@@ -1,12 +1,12 @@
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling>=1.25", "hatch-fancy-pypi-readme>=24.1"]
 build-backend = "hatchling.build"
 
 [project]
 name = "intent-labeler"
-version = "0.4.0"
+version = "0.5.0"
 description = "Label search intent and recommended content form from a SERP or a set of pages, with transparent, code-computed metrics."
-readme = "README.md"
+dynamic = ["readme"]
 license = "MIT"
 requires-python = ">=3.11"
 authors = [{ name = "Roman Rozenberger" }]
@@ -30,6 +30,21 @@ Changelog = "https://github.com/romek-rozen/intent-labeler/blob/main/CHANGELOG.m
 
 [project.scripts]
 intent-labeler = "intent_labeler.cli:main"
+
+# PyPI shows the README outside the repository, where relative links and images lead nowhere.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '!\[([^\]]*)\]\((?!https?://)([^)]+)\)'
+replacement = '![\1](https://raw.githubusercontent.com/romek-rozen/intent-labeler/main/\2)'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(?<!!)\[([^\]]*)\]\((?!https?://|#|mailto:)([^)]+)\)'
+replacement = '[\1](https://github.com/romek-rozen/intent-labeler/blob/main/\2)'
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/intent_labeler"]

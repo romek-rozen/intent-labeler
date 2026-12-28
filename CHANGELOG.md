@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.0 - 2026-12-28
+
 - `serp_source`: Google results are bought through DataForSEO's priority queue by default instead of
   live mode: the same wait (117 s against 103 s) for $0.0024 instead of $0.004. `--serp-queue`
   (`serp_queue` in the API, `queue` in Python) selects `priority`, `standard` ($0.0012, 331 s measured,

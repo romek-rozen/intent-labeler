@@ -22,7 +22,7 @@ from urllib.parse import urlparse
 from intent_labeler.core.types import Snapshot
 from intent_labeler.features.serp_source.normalize import without_tracking
 
-USER_AGENT = "Mozilla/5.0 (compatible; intent-labeler/0.4; +https://github.com/romek-rozen/intent-labeler)"
+USER_AGENT = "Mozilla/5.0 (compatible; intent-labeler/0.5; +https://github.com/romek-rozen/intent-labeler)"
 
 
 def is_google_redirect(url: str) -> bool:
