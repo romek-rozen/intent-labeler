@@ -79,6 +79,12 @@ address and the workflow IDs are read from `.env` (`N8N_*`, see `.env.example`),
 `scripts/export_n8n_template.py` after editing (credentials stripped). DataForSEO returns traffic
 targets lowercased: match URLs case-insensitively everywhere.
 
+## Agent skill
+
+`skills/intent-labeler/SKILL.md` teaches agents to *use* the tool (this file is about *developing* it);
+`.claude/skills/intent-labeler` is a symlink to it. When you change CLI flags, warning codes, environment
+variables or the shape of `analysis.json`, update the skill too. `tests/test_skill.py` checks all but the shape.
+
 ## Changing behaviour
 
 - Wrong interpretation by the model -> change the prompt, not the code.

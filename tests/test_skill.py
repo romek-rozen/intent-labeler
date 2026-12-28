@@ -1,0 +1,32 @@
+"""The skill is documentation an agent executes: a stale flag or warning code breaks it silently."""
+import re
+from pathlib import Path
+
+from intent_labeler.cli import build_parser
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = (ROOT / "skills/intent-labeler/SKILL.md").read_text(encoding="utf-8")
+
+
+def test_frontmatter_names_the_directory():
+    frontmatter = SKILL.split("---\n")[1]
+    assert "name: intent-labeler\n" in frontmatter
+    description = re.search(r"^description: (.+)$", frontmatter, re.M).group(1)
+    assert len(description) <= 1024  # limit of the SKILL.md format
+
+
+def test_flags_exist_in_the_cli():
+    known = set(build_parser()._option_string_actions)
+    assert set(re.findall(r"(?<![\w-])--[a-z][a-z-]*", SKILL)) <= known
+
+
+def test_every_warning_is_explained_and_none_is_invented():
+    code = (ROOT / "src/intent_labeler/features/form_decision/decide.py").read_text(encoding="utf-8")
+    table = SKILL.split("| Warning |")[1].split("\n\n")[0]
+    assert set(re.findall(r"^\| `(\w+)`", table, re.M)) == set(re.findall(r'"code": "(\w+)"', code))
+
+
+def test_env_variables_exist_in_the_example():
+    example = (ROOT / ".env.example").read_text(encoding="utf-8")
+    for name in re.findall(r"\b(?:INTENT|DATAFORSEO)_[A-Z_]+\b", SKILL):
+        assert f"{name}=" in example, name

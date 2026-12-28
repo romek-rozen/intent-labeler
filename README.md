@@ -14,6 +14,10 @@ not published on the site until there is moderation.
 
 **n8n templates:** the same method as a Google Sheets workflow and as a webhook API - see [`n8n-template/`](n8n-template/). The Google Sheets version is published in the n8n template library: [Label search intent from Google SERPs with DataForSEO, OpenRouter and Sheets](https://n8n.io/workflows/20213-label-search-intent-from-google-serps-with-dataforseo-openrouter-and-sheets/) (more from the author: [n8n creator page](https://n8n.io/creators/romek/)). No n8n yet? [n8n](https://skq.pl/n8n) (affiliate link).
 
+**Agent skill:** this repository includes a skill for Claude Code and other coding agents - ask for the
+intent of a query in plain words and the agent runs the tool and explains the result. See
+[`skills/`](skills/) or install it with `npx skills add romek-rozen/intent-labeler`.
+
 **Accounts you need:** [DataForSEO](https://skq.pl/data4seo) (affiliate link) for Google results, pages, volume and traffic, and an [OpenRouter](https://openrouter.ai/keys) key for the model.
 
 The method has one rule that makes it trustworthy: **the language model only groups results; every

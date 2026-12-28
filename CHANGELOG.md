@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Agent skill (`skills/intent-labeler/`) for Claude Code and other coding agents: setup, running the
+  CLI, reading `analysis.json`. Tests keep its flags, warning codes and variables in step with the code.
 - `serp_source`: Google redirect URLs (`google.com/goto?url=...`) in organic results are resolved to
   the target page before fetching; `domain` is recomputed. DataForSEO returned them for every result
   on Warsaw queries (2026-11-08), which left 7-10 of 10 pages unfetched and brands as google.com.
