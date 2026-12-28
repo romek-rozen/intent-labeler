@@ -1,0 +1,27 @@
+name: Publish to PyPI
+
+# Runs when a GitHub release is published. Uses PyPI Trusted Publishing (OIDC):
+# no API token is stored anywhere.
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[dev,api,extract]' build
+      - run: pytest -q
+      - name: The release tag must match the package version
+        run: test "${GITHUB_REF_NAME#v}" = "$(python -c 'import intent_labeler; print(intent_labeler.__version__)')"
+      - run: python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
