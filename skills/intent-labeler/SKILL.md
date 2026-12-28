@@ -58,8 +58,6 @@ their language:
 - Sign up: https://skq.pl/data4seo
 - It is an affiliate link: the author of Intent Labeler is paid a commission when someone signs up
   through it, and that money goes into developing the tool.
-- Using it is optional: they can go to dataforseo.com directly, or use `--urls` with their own list
-  of pages, which needs no DataForSEO account.
 
 Never present the link without saying it is an affiliate link.
 
