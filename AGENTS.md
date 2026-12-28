@@ -103,8 +103,9 @@ The Google SERP request exists in four places: `features/serp_source/dataforseo.
 
 `skills/intent-labeler/` teaches agents to *use* the tool (this file is about *developing* it). It
 follows the open Agent Skills format (`SKILL.md` with `name` and `description`), so one directory
-serves Claude Code, Codex and others. `.claude/skills/intent-labeler` is a symlink to it, so Claude
-Code finds it in a clone; `npx skills add romek-rozen/intent-labeler` installs it elsewhere.
+serves Claude Code, Codex and others. `.claude/skills/intent-labeler` and `.agents/skills/intent-labeler`
+(Codex) are symlinks to it, so both find it in a clone; `npx skills add romek-rozen/intent-labeler`
+installs it elsewhere. `agents/openai.yaml` is Codex-only display metadata.
 
 - The skill installs the CLI from PyPI, so a flag it names must exist in the released version.
 - `env.example` in the skill is `.env.example` without the maintainer-only `N8N_*` section.
@@ -126,7 +127,7 @@ package metadata (`hatch-fancy-pypi-readme` in `pyproject.toml`), so keep them r
 - Wrong interpretation by the model -> change the prompt, not the code.
 - Wrong format, cache or transport -> change the contract or `core/llm.py`.
 - Every contract bug gets an offline test (use the `fake_chat` fixture; no network in tests).
-- Update the relevant doc in the same change: README (usage), docs/METHOD.md (method),
+- Update the relevant doc in the same change: README (usage), docs/MANUAL.md (user manual), docs/METHOD.md (method),
   docs/ARCHITECTURE.md (layout), docs/API.md (endpoints), CHANGELOG.md.
 - Docstrings say **why**, with a measurement when one exists (see `page_source/fetch.py: THIN_WORDS`).
 - Keep changes small and focused; one feature per change where possible.

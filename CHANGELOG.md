@@ -3,7 +3,9 @@
 ## Unreleased
 
 - Agent skill installs the CLI from PyPI instead of cloning the repository and ships `env.example`.
-- README: install from PyPI.
+- README: install from PyPI; using the skill from Claude Code and Codex.
+- `docs/MANUAL.md`: user manual (install, options, queues, costs, reading a report, agents, troubleshooting).
+- The skill is also discoverable by Codex in a clone (`.agents/skills`) and has Codex display metadata.
 
 ## 0.5.0 - 2026-12-28
 

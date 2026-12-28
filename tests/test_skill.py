@@ -32,6 +32,15 @@ def test_skill_env_example_is_the_repository_one_without_the_maintainer_section(
     assert main.startswith(skill.rstrip("\n")) and "N8N_" not in skill
 
 
+def test_manual_names_only_real_flags_and_every_warning():
+    manual = (ROOT / "docs/MANUAL.md").read_text(encoding="utf-8")
+    known = set(build_parser()._option_string_actions)
+    assert set(re.findall(r"(?<![\w-])--[a-z][a-z-]*", manual)) <= known
+    assert {flag for flag in known if flag.startswith("--") and flag != "--help"} <= set(re.findall(r"--[a-z-]+", manual))
+    code = (ROOT / "src/intent_labeler/features/form_decision/decide.py").read_text(encoding="utf-8")
+    assert set(re.findall(r'"code": "(\w+)"', code)) <= set(re.findall(r"`(\w+)`", manual))
+
+
 def test_env_variables_exist_in_the_example():
     example = (ROOT / ".env.example").read_text(encoding="utf-8")
     for name in re.findall(r"\b(?:INTENT|DATAFORSEO)_[A-Z_]+\b", SKILL):

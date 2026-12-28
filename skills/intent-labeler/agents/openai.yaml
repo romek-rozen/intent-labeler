@@ -1,0 +1,5 @@
+# Optional metadata for Codex and the ChatGPT desktop app. Other agents ignore this file.
+interface:
+  display_name: "Intent Labeler"
+  short_description: "Label the search intent of a query or a set of pages and recommend a content form"
+  default_prompt: "What is the search intent of this query, and what kind of page should I create for it?"

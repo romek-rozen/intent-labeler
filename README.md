@@ -14,9 +14,12 @@ not published on the site until there is moderation.
 
 **n8n templates:** the same method as a Google Sheets workflow and as a webhook API - see [`n8n-template/`](n8n-template/). The Google Sheets version is published in the n8n template library: [Label search intent from Google SERPs with DataForSEO, OpenRouter and Sheets](https://n8n.io/workflows/20213-label-search-intent-from-google-serps-with-dataforseo-openrouter-and-sheets/) (more from the author: [n8n creator page](https://n8n.io/creators/romek/)). No n8n yet? [n8n](https://skq.pl/n8n) (affiliate link).
 
-**Agent skill:** this repository includes a skill for Claude Code and other coding agents - ask for the
-intent of a query in plain words and the agent runs the tool and explains the result. See
-[`skills/`](skills/) or install it with `npx skills add romek-rozen/intent-labeler`.
+**Agent skill:** this repository includes a skill for Claude Code, Codex and other coding agents - ask for
+the intent of a query in plain words and the agent installs the tool, runs it and explains the result.
+Install it with `npx skills add romek-rozen/intent-labeler`; see [Use it from a coding agent](#use-it-from-a-coding-agent).
+
+**New here?** The [manual](docs/MANUAL.md) walks through installing, the options, reading a report,
+costs and troubleshooting.
 
 **Accounts you need:** [DataForSEO](https://skq.pl/data4seo) (affiliate link) for Google results, pages, volume and traffic, and an [OpenRouter](https://openrouter.ai/keys) key for the model.
 
@@ -115,6 +118,28 @@ intent-labeler --snapshot examples/sample_snapshot.json --no-fetch --traffic off
 Each run writes `out/analysis.json`, `out/report.html` (self-contained, light and dark mode) and
 `out/report.md`. Add `--brief "a buying guide for home office workers"` to give the model context
 about the page you plan; it never changes which intents are reported.
+
+The Google results come through DataForSEO's priority queue: about 2 minutes and $0.0024. With
+`--serp-queue standard` they cost half and take 5 minutes or more - the choice for a list of keywords.
+All options: [docs/MANUAL.md](docs/MANUAL.md).
+
+## Use it from a coding agent
+
+```bash
+npx skills add romek-rozen/intent-labeler    # into the current project, for Claude Code, Codex and others
+```
+
+| Agent | How to call it |
+|---|---|
+| Claude Code | ask "what is the search intent of *standing desk* in the US?" or type `/intent-labeler` |
+| Codex | type `$intent-labeler` and your question |
+
+The skill ([`skills/intent-labeler`](skills/intent-labeler)) follows the open [Agent Skills](https://agentskills.io)
+format. The agent installs the CLI from PyPI when it is missing, creates `.env` from a template for
+you to fill in (it never asks for keys in the chat), picks the queue, runs the analysis and reports
+numbers only from `analysis.json`. In a clone of this repository Claude Code and Codex find the skill
+without installing it (`.claude/skills` and `.agents/skills` link to `skills/`). Details:
+[skills/README.md](skills/README.md) and the [manual](docs/MANUAL.md#7-use-it-from-a-coding-agent).
 
 ## HTTP API
 
