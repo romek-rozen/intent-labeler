@@ -6,9 +6,22 @@ they tell what else searchers of this query want.
 """
 from __future__ import annotations
 
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse
 
 from intent_labeler.core.types import Result, Snapshot
+
+# Google appends its own click identifier to resolved result URLs
+# (`?srsltid=AY6E...`, measured 2026-12-28 on 10 of 10 US results). It is not part
+# of the page's address: left in, the traffic lookup by URL finds nothing.
+TRACKING_PARAMS = ("srsltid",)
+
+
+def without_tracking(url: str) -> str:
+    parsed = urlparse(url)
+    if not any(name in parsed.query for name in TRACKING_PARAMS):
+        return url
+    kept = [(k, v) for k, v in parse_qsl(parsed.query, keep_blank_values=True) if k not in TRACKING_PARAMS]
+    return parsed._replace(query=urlencode(kept)).geturl()
 
 
 def _text_of_ai_overview(item: dict) -> str:
@@ -30,7 +43,7 @@ def snapshot_from_dataforseo(payload: dict, *, language: str = "en",
     for item in items:
         kind = item.get("type")
         if kind == "organic" and len(results) < max_results:
-            url = str(item.get("url") or "")
+            url = without_tracking(str(item.get("url") or ""))
             results.append(Result(
                 result_id=f"r{len(results) + 1:02d}", url=url,
                 rank=int(item.get("rank_group") or len(results) + 1),

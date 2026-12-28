@@ -42,6 +42,30 @@ def test_dataforseo_payload_is_normalised():
     assert snap.people_also_ask == ["Q1?"] and snap.related_searches == ["desk ikea"]
 
 
+def test_serp_request_asks_dataforseo_to_resolve_redirects(monkeypatch):
+    import io, json
+    from intent_labeler.features.serp_source import dataforseo
+    sent = {}
+
+    def fake_urlopen(request, timeout):
+        sent.update(json.loads(request.data)[0], timeout=timeout)
+        return io.BytesIO(json.dumps({"tasks": [{"status_code": 20000, "result": [{"items": []}]}]}).encode())
+
+    monkeypatch.setattr(dataforseo, "credentials", lambda: "token")
+    monkeypatch.setattr(dataforseo.urllib.request, "urlopen", fake_urlopen)
+    dataforseo.fetch_raw("desk", location_code=2840, language_code="en")
+    assert sent["resolve_goto_urls"] is True and sent["timeout"] >= 260  # DataForSEO's documented maximum
+
+
+def test_google_click_identifier_is_removed_from_result_urls():
+    payload = {"tasks": [{"result": [{"items": [
+        {"type": "organic", "rank_group": 1, "url": "https://a.test/desks/?srsltid=AY6E963", "domain": "a.test"},
+        {"type": "organic", "rank_group": 2, "url": "https://b.test/p?id=7&srsltid=AY6E&x=", "domain": "b.test"},
+    ]}]}]}
+    snap = serp_source.snapshot_from_dataforseo(payload)
+    assert [r.url for r in snap.results] == ["https://a.test/desks/", "https://b.test/p?id=7&x="]
+
+
 def test_google_redirect_urls_are_resolved_to_targets():
     from intent_labeler.core.types import Result
     snap = Snapshot(source="serp", results=[

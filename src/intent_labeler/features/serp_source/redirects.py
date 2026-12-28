@@ -6,6 +6,12 @@ returned every organic `url` as `https://google.com/goto?url=...` and every `dom
 fetched) and the brand list showed only google.com. Following the redirect gives the real
 page (e.g. `https://www.mlprzeprowadzki.pl/przeprowadzki-mokotow`), so the URL is resolved
 before anything else reads it.
+
+Since 2026-12 the redirects appear in country markets too (10 of 10 results for Poland 2616
+and the US 2840), and following them from here stopped working: Google answered the first of
+ten and served its own page for the other nine. The SERP request therefore asks DataForSEO to
+resolve them (`resolve_goto_urls`, see `dataforseo.py`). This module stays as the fallback for
+snapshots saved earlier and for anything the API leaves unresolved.
 """
 from __future__ import annotations
 
@@ -14,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 
 from intent_labeler.core.types import Snapshot
+from intent_labeler.features.serp_source.normalize import without_tracking
 
 USER_AGENT = "Mozilla/5.0 (compatible; intent-labeler/0.4; +https://github.com/romek-rozen/intent-labeler)"
 
@@ -45,7 +52,7 @@ def resolve_redirects(snapshot: Snapshot, *, resolver=follow, workers: int = 8) 
         except Exception:  # network errors vary by platform; the fetch step reports them
             return
         if target and not is_google_redirect(target):
-            item.url = target
+            item.url = without_tracking(target)
             item.domain = urlparse(target).netloc
 
     with ThreadPoolExecutor(max_workers=workers) as pool:

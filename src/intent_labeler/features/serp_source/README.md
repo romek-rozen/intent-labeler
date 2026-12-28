@@ -38,8 +38,9 @@ and SERP item types are kept on the snapshot as context for the labeler - they a
 
 ## Cost
 
-Live mode, one page of results: $0.002 per query (DataForSEO pricing; standard queue is $0.0006
-but takes minutes). The reported `cost` is stored in `snapshot.costs["serp"]`.
+Live mode, one page of results: $0.004 per query, measured 2026-12-28 ($0.002 before DataForSEO
+switched `resolve_poisoned_results` on by default, which adds the price of one page). The reported
+`cost` is stored in `snapshot.costs["serp"]`.
 
 ## Rules
 
@@ -53,8 +54,16 @@ but takes minutes). The reported `cost` is stored in `snapshot.costs["serp"]`.
   `google.com` in 35 of 35 queries; pages were fetched for 0-3 of 10 results and brands showed only
   google.com. A redirect that cannot be followed keeps its URL and the fetch step records the failure.
   The CLI also resolves them for saved snapshots (unless `--no-fetch`).
+- The request sets `resolve_goto_urls: true`, so DataForSEO resolves the redirects. Measured
+  2026-12-28: redirects in 10 of 10 results for Poland (2616) and the US (2840) too; following them
+  from the client resolved 1 of 10 (Google served its own page for the rest); with the parameter 0 of
+  10 were left. It costs nothing extra but takes 106 s instead of 6 s, so the timeout is 300 s.
+- Google's `srsltid` click identifier is removed from result URLs: with it, the traffic lookup by URL
+  finds nothing.
 
 ## Tests
 
 `tests/test_sources.py::test_dataforseo_payload_is_normalised` (offline, fixture payload),
-`tests/test_sources.py::test_google_redirect_urls_are_resolved_to_targets` (offline, fake resolver).
+`tests/test_sources.py::test_google_redirect_urls_are_resolved_to_targets` (offline, fake resolver),
+`tests/test_sources.py::test_serp_request_asks_dataforseo_to_resolve_redirects`,
+`tests/test_sources.py::test_google_click_identifier_is_removed_from_result_urls`.

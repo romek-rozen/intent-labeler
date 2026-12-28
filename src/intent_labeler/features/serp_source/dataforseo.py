@@ -14,6 +14,10 @@ from intent_labeler.features.serp_source.redirects import resolve_redirects
 ENDPOINT = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced"
 # The method reads the first page of Google: ten organic results.
 DEFAULT_DEPTH = 10
+# `resolve_goto_urls` makes DataForSEO return the page behind every `google.com/goto?url=...`
+# result. It is included in the price but slow: 106 s against 6 s without it (measured
+# 2026-12-28); DataForSEO documents a maximum turnaround of 260 s, hence the timeout.
+TIMEOUT_S = 300
 
 
 class SerpApiError(RuntimeError):
@@ -32,11 +36,11 @@ def credentials() -> str:
 
 def fetch_raw(keyword: str, *, location_code: int, language_code: str,
               depth: int = DEFAULT_DEPTH, device: str = "desktop",
-              timeout: int = 180) -> dict:
+              timeout: int = TIMEOUT_S) -> dict:
     token = credentials()
     task = {"keyword": keyword, "location_code": location_code,
             "language_code": language_code, "device": device, "depth": depth,
-            "load_async_ai_overview": True}
+            "load_async_ai_overview": True, "resolve_goto_urls": True}
     request = urllib.request.Request(
         ENDPOINT, data=json.dumps([task]).encode(),
         headers={"Authorization": f"Basic {token}", "Content-Type": "application/json"})

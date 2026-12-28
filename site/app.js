@@ -99,7 +99,7 @@ modelSelect.innerHTML = MODELS.map((m) => `<option value="${m.id}">${m.label} - 
 const currentModel = () => MODELS.find((m) => m.id === modelSelect.value);
 const currentModelLabel = (id) => (MODELS.find((m) => m.id === id) || { label: id }).label;
 
-const PRICE = { serp: 0.002, page: 0.00015, traffic: 0.013, volume: 0.012 };
+const PRICE = { serp: 0.004, page: 0.00015, traffic: 0.013, volume: 0.012 };
 function updateEstimate() {
   const dfs = sourceMode() === "dataforseo";
   const pages = dfs && $("#pgPages").checked ? 10 * PRICE.page : 0;
@@ -164,12 +164,12 @@ const resetSpend = () => Object.keys(spend).forEach((k) => (spend[k] = 0));
 const usd = (v) => `$${v.toFixed(v < 0.01 ? 5 : 4)}`;
 
 // DataForSEO straight from the browser (their API allows it: CORS *).
-async function dataforseo(path, task, bucket) {
+async function dataforseo(path, task, bucket, timeoutMs = 90000) {
   const auth = btoa(`${keyFields.dfsLogin.value.trim()}:${keyFields.dfsPassword.value.trim()}`);
   const res = await fetch(`https://api.dataforseo.com/v3/${path}`, {
     method: "POST", headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
-    body: JSON.stringify([task]), signal: AbortSignal.timeout(90000),
-  }).catch((e) => { throw new Error(e.name === "TimeoutError" ? "DataForSEO did not answer within 90 seconds" : `cannot reach DataForSEO (${e.message})`); });
+    body: JSON.stringify([task]), signal: AbortSignal.timeout(timeoutMs),
+  }).catch((e) => { throw new Error(e.name === "TimeoutError" ? `DataForSEO did not answer within ${timeoutMs / 1000} seconds` : `cannot reach DataForSEO (${e.message})`); });
   const body = await res.json().catch(() => ({}));
   const t = body?.tasks?.[0];
   if (bucket) spend[bucket] += Number(t?.cost || body?.cost || 0);
@@ -179,16 +179,24 @@ async function dataforseo(path, task, bucket) {
   return t.result?.[0] || {};
 }
 
+// Google's click identifier is not part of the page's address; with it the traffic lookup finds nothing.
+function withoutTracking(url) {
+  try { const u = new URL(url); u.searchParams.delete("srsltid"); return u.toString(); } catch { return url || ""; }
+}
+
 async function fetchSerp(keyword) {
   const r = await dataforseo("serp/google/organic/live/advanced", {
     keyword, location_code: Number(country.value), language_code: language.value, device: "desktop", depth: 10,
-  }, "serp");
+    // Google now returns results as google.com/goto?url=... redirects; a browser cannot follow them,
+    // so DataForSEO resolves them. Included in the price, but it takes up to 260 seconds.
+    resolve_goto_urls: true,
+  }, "serp", 300000);
   const features = { people_also_ask: [], related_searches: [], ai_overview: "", item_types: r.item_types || [] };
   const results = [];
   for (const item of r.items || []) {
     if (item.type === "organic" && results.length < 10) {
       results.push({ result_id: `r${String(results.length + 1).padStart(2, "0")}`, rank: item.rank_group,
-        url: item.url, domain: (item.domain || "").replace(/^www\./, ""), title: item.title || "",
+        url: withoutTracking(item.url), domain: (item.domain || "").replace(/^www\./, ""), title: item.title || "",
         description: (item.description || "").slice(0, 220), highlighted: (item.highlighted || []).slice(0, 4), digest: "" });
     } else if (item.type === "people_also_ask") {
       features.people_also_ask.push(...(item.items || []).map((q) => q.title).filter(Boolean));
@@ -700,7 +708,7 @@ $("#playground").addEventListener("submit", async (event) => {
   status.textContent = "";
   try {
     let results, features = { people_also_ask: [], related_searches: [], ai_overview: "", item_types: [] };
-    steps.start(0, dfsMode ? "usually 5-30 s, DataForSEO fetches Google live" : "");
+    steps.start(0, dfsMode ? "usually 1-2 min (up to 5), DataForSEO fetches Google live and resolves redirect links" : "");
     if (dfsMode) {
       ({ results, features } = await fetchSerp(keyword));
     } else {

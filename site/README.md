@@ -5,7 +5,7 @@ The GitHub Pages site: https://romek-rozen.github.io/intent-labeler/
 Static on purpose - no server and no API key of ours. The "Try it" playground runs in the visitor's
 browser on the visitor's own keys:
 
-- **DataForSEO** (optional): live Google top 10 for a chosen country and language ($0.002), the ten
+- **DataForSEO** (optional): live Google top 10 for a chosen country and language ($0.004), the ten
   pages read through OnPage `content_parsing/live` with `markdown_view: true` ($0.00015 per page), and
   an optional traffic estimate per URL (about $0.013 - the most expensive step). DataForSEO allows
   browser calls (CORS `*`). From the markdown the browser computes words, characters, headings, the

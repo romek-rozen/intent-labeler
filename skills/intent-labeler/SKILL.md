@@ -54,6 +54,8 @@ Give each analysis its own `--out` directory; a second run into the same one ove
 .venv/bin/intent-labeler --snapshot out/standing-desk/snapshot.json --out out/standing-desk-rerun
 ```
 
+- **Time:** a `--keyword` run takes two to five minutes, most of it waiting for Google results. Run it
+  with a timeout of at least ten minutes and do not retry while it is running.
 - **Cost:** a `--keyword` run costs about $0.03 in API fees. For a list of keywords, tell the user
   the estimated total and get a yes first.
 - **Market:** `--location` is a DataForSEO location code (2840 US, 2826 UK, 2616 Poland). It defaults to
