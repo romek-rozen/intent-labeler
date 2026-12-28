@@ -13,14 +13,20 @@ Repository: https://github.com/romek-rozen/intent-labeler
 
 ## 1. Set up (once)
 
-Check whether the CLI is already there with `intent-labeler --help`. If not, install it from PyPI
-(Python 3.11+), with the first of these that the machine has:
+Check whether the CLI is already there: `intent-labeler --help`, then `.venv/bin/intent-labeler --help`.
+If neither works, install it from PyPI (Python 3.11+) into the working directory:
 
 ```bash
-uv tool install 'intent-labeler[extract]'
-pipx install 'intent-labeler[extract]'
-python3 -m venv .venv && .venv/bin/pip install 'intent-labeler[extract]'   # then call .venv/bin/intent-labeler
+python3 -m venv .venv && .venv/bin/pip install 'intent-labeler[extract]'
 ```
+
+and call it as `.venv/bin/intent-labeler`. Install it for all projects instead
+(`uv tool install 'intent-labeler[extract]'` or `pipx install 'intent-labeler[extract]'`) only if the
+user asks: that writes outside the project.
+
+The tool needs network access to PyPI (once), the LLM endpoint and DataForSEO. If a sandbox blocks
+the install or a request, stop and tell the user what to allow. Do not answer from general knowledge
+instead: an answer without the tool has no measured shares or lengths behind it.
 
 Settings come from a `.env` file in the directory you run the command from, so always run it from
 the same working directory (the user's project, or one you agree on). If that directory has no
