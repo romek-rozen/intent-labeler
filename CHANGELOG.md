@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Agent skill installs the CLI from PyPI instead of cloning the repository and ships `env.example`.
+- README: install from PyPI.
+
 ## 0.5.0 - 2026-12-28
 
 - `serp_source`: Google results are bought through DataForSEO's priority queue by default instead of

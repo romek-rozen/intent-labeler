@@ -13,18 +13,19 @@ Repository: https://github.com/romek-rozen/intent-labeler
 
 ## 1. Set up (once)
 
-Use an existing clone if there is one (the current directory, or ask the user). Otherwise clone,
-after agreeing on the location with the user:
+Check whether the CLI is already there with `intent-labeler --help`. If not, install it from PyPI
+(Python 3.11+), with the first of these that the machine has:
 
 ```bash
-git clone https://github.com/romek-rozen/intent-labeler.git
-cd intent-labeler
-python3 -m venv .venv                   # Python 3.11+
-.venv/bin/pip install -e '.[extract]'
-[ -f .env ] || cp .env.example .env
+uv tool install 'intent-labeler[extract]'
+pipx install 'intent-labeler[extract]'
+python3 -m venv .venv && .venv/bin/pip install 'intent-labeler[extract]'   # then call .venv/bin/intent-labeler
 ```
 
-Run every command from the clone: `.env` is read from the current directory.
+Settings come from a `.env` file in the directory you run the command from, so always run it from
+the same working directory (the user's project, or one you agree on). If that directory has no
+`.env`, copy `env.example` (next to this file) to `.env`. If it has one, add only the variables that
+are missing; never overwrite an existing `.env`.
 
 The user fills in `.env` themselves. Never ask for keys in the chat and never print `.env`. To see
 which variables are set without showing the values:
@@ -45,13 +46,13 @@ Give each analysis its own `--out` directory; a second run into the same one ove
 
 ```bash
 # A Google query: top 10, traffic, search volume
-.venv/bin/intent-labeler --keyword "standing desk" --language en --location 2840 --save-snapshot --out out/standing-desk
+intent-labeler --keyword "standing desk" --language en --location 2840 --save-snapshot --out out/standing-desk
 
 # A set of pages, one URL per line (no DataForSEO needed)
-.venv/bin/intent-labeler --urls pages.txt --language en --out out/competitors
+intent-labeler --urls pages.txt --language en --out out/competitors
 
 # A saved snapshot: no new SERP call
-.venv/bin/intent-labeler --snapshot out/standing-desk/snapshot.json --out out/standing-desk-rerun
+intent-labeler --snapshot out/standing-desk/snapshot.json --out out/standing-desk-rerun
 ```
 
 - **Queue:** choose `--serp-queue` for the user; the result is the same, only the wait and the price differ.
@@ -71,7 +72,8 @@ Give each analysis its own `--out` directory; a second run into the same one ove
 - **Re-runs:** `snapshot.json` is saved before traffic and volume are added, and a snapshot run
   leaves both off. Add `--traffic on --volume on` with the original `--language` and `--location` to
   get them back (paid).
-- **No keys yet?** Show a finished analysis from `examples/*/report.md` instead of inventing a result.
+- **No keys yet?** Show a finished analysis from
+  https://github.com/romek-rozen/intent-labeler/tree/main/examples instead of inventing a result.
 
 ## 3. Read the result
 
@@ -119,7 +121,7 @@ Then the evidence (shares, length range, sample size), every warning, and the pa
 
 | Message | Fix |
 |---|---|
-| `INTENT_LLM_MODEL is not set` | fill in `.env`, and run from the clone |
+| `INTENT_LLM_MODEL is not set` | fill in `.env`, and run from the directory that holds it |
 | `DATAFORSEO_USERNAME and DATAFORSEO_PASSWORD are required` | add them, or use `--urls` |
 | `LLM output truncated at max_tokens` | raise `INTENT_LLM_MAX_TOKENS` |
 | `LLM failed the JSON contract` | try another model in `INTENT_LLM_MODEL` |

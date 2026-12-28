@@ -26,6 +26,12 @@ def test_every_warning_is_explained_and_none_is_invented():
     assert set(re.findall(r"^\| `(\w+)`", table, re.M)) == set(re.findall(r'"code": "(\w+)"', code))
 
 
+def test_skill_env_example_is_the_repository_one_without_the_maintainer_section():
+    main = (ROOT / ".env.example").read_text(encoding="utf-8")
+    skill = (ROOT / "skills/intent-labeler/env.example").read_text(encoding="utf-8")
+    assert main.startswith(skill.rstrip("\n")) and "N8N_" not in skill
+
+
 def test_env_variables_exist_in_the_example():
     example = (ROOT / ".env.example").read_text(encoding="utf-8")
     for name in re.findall(r"\b(?:INTENT|DATAFORSEO)_[A-Z_]+\b", SKILL):

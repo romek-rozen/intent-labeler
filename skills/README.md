@@ -22,8 +22,9 @@ npx skills add romek-rozen/intent-labeler
 
 Then ask "what is the search intent of *standing desk* in the US?" or type `/intent-labeler`.
 
-The skill runs the CLI, so it needs the same keys in `.env` as the [main README](../README.md#install)
-describes.
+The skill installs the CLI from PyPI (`intent-labeler[extract]`) when it is missing and creates `.env`
+from [`intent-labeler/env.example`](intent-labeler/env.example) in the directory you work in. You fill in
+the keys yourself: the same ones the [main README](../README.md#install) describes.
 
 `tests/test_skill.py` checks that the flags, warning codes and variables named in the skill exist in the
-code. Change the skill in the same commit as the CLI or the output.
+code, and that `env.example` matches the repository's `.env.example`. Change the skill in the same commit as the CLI or the output.

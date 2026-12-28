@@ -79,6 +79,12 @@ low-cost models (see `scripts/run_model_comparison.py`). Each folder also has `s
 ## Install
 
 ```bash
+pip install 'intent-labeler[api,extract]'   # from PyPI; then create .env from .env.example in this repository
+```
+
+or from source:
+
+```bash
 git clone https://github.com/romek-rozen/intent-labeler.git
 cd intent-labeler
 python -m venv .venv && . .venv/bin/activate
