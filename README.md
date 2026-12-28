@@ -18,7 +18,7 @@ not published on the site until there is moderation.
 the intent of a query in plain words and the agent installs the tool, runs it and explains the result.
 Install it with `npx skills add romek-rozen/intent-labeler`; see [Use it from a coding agent](#use-it-from-a-coding-agent).
 
-**New here?** The [manual](docs/MANUAL.md) walks through installing, the options, reading a report,
+**New here?** The [manual](MANUAL.md) walks through installing, the options, reading a report,
 costs and troubleshooting.
 
 **Accounts you need:** [DataForSEO](https://skq.pl/data4seo) (affiliate link) for Google results, pages, volume and traffic, and an [OpenRouter](https://openrouter.ai/keys) key for the model.
@@ -121,7 +121,7 @@ about the page you plan; it never changes which intents are reported.
 
 The Google results come through DataForSEO's priority queue: about 2 minutes and $0.0024. With
 `--serp-queue standard` they cost half and take 5 minutes or more - the choice for a list of keywords.
-All options: [docs/MANUAL.md](docs/MANUAL.md).
+All options: [MANUAL.md](MANUAL.md).
 
 ## Use it from a coding agent
 
@@ -139,7 +139,7 @@ format. The agent installs the CLI from PyPI when it is missing, creates `.env` 
 you to fill in (it never asks for keys in the chat), picks the queue, runs the analysis and reports
 numbers only from `analysis.json`. In a clone of this repository Claude Code and Codex find the skill
 without installing it (`.claude/skills` and `.agents/skills` link to `skills/`). Details:
-[skills/README.md](skills/README.md) and the [manual](docs/MANUAL.md#7-use-it-from-a-coding-agent).
+[skills/README.md](skills/README.md) and the [manual](MANUAL.md#7-use-it-from-a-coding-agent).
 
 ## HTTP API
 

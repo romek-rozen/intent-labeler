@@ -1,7 +1,7 @@
 # Manual
 
 How to use Intent Labeler, step by step. For why the method works the way it does, read
-[METHOD.md](METHOD.md); for the HTTP endpoints, [API.md](API.md).
+[METHOD.md](docs/METHOD.md); for the HTTP endpoints, [API.md](docs/API.md).
 
 ## 1. What you need
 
@@ -11,7 +11,7 @@ How to use Intent Labeler, step by step. For why the method works the way it doe
 | A Google query (`--keyword`) | the same, plus a [DataForSEO](https://skq.pl/data4seo) account (affiliate link) |
 
 No Python? Use the [playground](https://romek-rozen.github.io/intent-labeler/) in the browser or the
-[n8n templates](../n8n-template/) instead; both follow the same method.
+[n8n templates](n8n-template/) instead; both follow the same method.
 
 ## 2. Install
 
@@ -26,7 +26,7 @@ run the HTTP API as well, install `intent-labeler[api,extract]`.
 ## 3. Configure
 
 Settings are read from a file named `.env` **in the directory you run the command from**. Download
-[`.env.example`](../.env.example), save it there as `.env` and fill it in. Environment variables
+[`.env.example`](.env.example), save it there as `.env` and fill it in. Environment variables
 override the file.
 
 | Variable | Needed for | Example |
@@ -136,7 +136,7 @@ still count for intents (the title and snippet are enough) but not for lengths.
 
 ## 7. Use it from a coding agent
 
-The repository ships an [agent skill](../skills/): instructions that let a coding agent install the
+The repository ships an [agent skill](skills/): instructions that let a coding agent install the
 tool, run it and explain the result without inventing numbers. You ask in plain words.
 
 ```bash
@@ -158,7 +158,7 @@ in the keys yourself** - the skill tells the agent never to ask for them in the 
 file. It picks the queue for you (`priority` when you are waiting, `standard` for a list) and tells
 you the cost before running a list of keywords.
 
-Manual install, without `npx`: copy [`skills/intent-labeler`](../skills/intent-labeler) to
+Manual install, without `npx`: copy [`skills/intent-labeler`](skills/intent-labeler) to
 `~/.claude/skills/` (Claude Code) or `~/.agents/skills/` (Codex). In a clone of this repository both
 agents find the skill without installing anything.
 
@@ -167,9 +167,9 @@ agents find the skill without installing anything.
 | Way | Where |
 |---|---|
 | In the browser, on your own keys | [playground](https://romek-rozen.github.io/intent-labeler/) |
-| A Google Sheet of keywords, or a webhook, in n8n | [n8n templates](../n8n-template/) |
-| HTTP API (FastAPI, Docker) | [API.md](API.md) |
-| From Python | `from intent_labeler import analyze` - see the [README](../README.md#python) |
+| A Google Sheet of keywords, or a webhook, in n8n | [n8n templates](n8n-template/) |
+| HTTP API (FastAPI, Docker) | [API.md](docs/API.md) |
+| From Python | `from intent_labeler import analyze` - see the [README](README.md#python) |
 
 ## 9. When something goes wrong
 

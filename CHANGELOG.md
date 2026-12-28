@@ -8,7 +8,7 @@
   with the disclosure that it is an affiliate link; says where the data comes from.
 - Skill: installs the CLI into the working directory first and stops when a sandbox blocks it, instead
   of answering without the tool (seen with Codex in a sandbox without network access).
-- `docs/MANUAL.md`: user manual (install, options, queues, costs, reading a report, agents, troubleshooting).
+- `MANUAL.md`: user manual (install, options, queues, costs, reading a report, agents, troubleshooting).
 - The skill is also discoverable by Codex in a clone (`.agents/skills`) and has Codex display metadata.
 
 ## 0.5.0 - 2026-12-28

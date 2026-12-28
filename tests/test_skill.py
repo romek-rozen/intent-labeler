@@ -33,7 +33,7 @@ def test_skill_env_example_is_the_repository_one_without_the_maintainer_section(
 
 
 def test_manual_names_only_real_flags_and_every_warning():
-    manual = (ROOT / "docs/MANUAL.md").read_text(encoding="utf-8")
+    manual = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
     known = set(build_parser()._option_string_actions)
     assert set(re.findall(r"(?<![\w-])--[a-z][a-z-]*", manual)) <= known
     assert {flag for flag in known if flag.startswith("--") and flag != "--help"} <= set(re.findall(r"--[a-z-]+", manual))

@@ -127,7 +127,7 @@ package metadata (`hatch-fancy-pypi-readme` in `pyproject.toml`), so keep them r
 - Wrong interpretation by the model -> change the prompt, not the code.
 - Wrong format, cache or transport -> change the contract or `core/llm.py`.
 - Every contract bug gets an offline test (use the `fake_chat` fixture; no network in tests).
-- Update the relevant doc in the same change: README (usage), docs/MANUAL.md (user manual), docs/METHOD.md (method),
+- Update the relevant doc in the same change: README (usage), MANUAL.md (user manual), docs/METHOD.md (method),
   docs/ARCHITECTURE.md (layout), docs/API.md (endpoints), CHANGELOG.md.
 - Docstrings say **why**, with a measurement when one exists (see `page_source/fetch.py: THIN_WORDS`).
 - Keep changes small and focused; one feature per change where possible.
