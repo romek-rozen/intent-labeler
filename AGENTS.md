@@ -21,7 +21,7 @@ the output. `test_payload_contains_no_numbers_for_the_model_to_copy` guards the 
 src/intent_labeler/
   core/            shared plumbing only: types, config, LLM transport. Knows no feature.
   features/
-    serp_source/     keyword -> Snapshot (DataForSEO)
+    serp_source/     keyword -> Snapshot (DataForSEO; priority queue by default, `queue` selects it)
     page_source/     URLs/HTML -> Results (fetch, trafilatura/stdlib text, digest, element inventory, thin)
     traffic/         etv per URL (DataForSEO); unknown stays None
     search_volume/   keyword volume, CPC, monthly history, seasonality (DataForSEO Labs)
@@ -58,7 +58,8 @@ Rules:
 
 `site/` is the GitHub Pages site (see `site/README.md`). The playground in `site/app.js` mirrors the
 contract and the coverage/share rules in JavaScript - when you change those in Python, change them
-there too. Never put an API key in the site.
+there too. Never put an API key in the site. Page styles follow the checks in `.impeccable/config.json`
+(contrast, no one-sided accent bars); an ignore there needs a written reason.
 
 Public playground results are sent to an n8n webhook (`COLLECT_URL` in `site/app.js`) that validates them and stores them in the data table `intent_labeler_contributions`;
 see `site/README.md`. The webhook accepts only the site's origin and has two bot traps (honeypot field,
@@ -79,11 +80,46 @@ address and the workflow IDs are read from `.env` (`N8N_*`, see `.env.example`),
 `scripts/export_n8n_template.py` after editing (credentials stripped). DataForSEO returns traffic
 targets lowercased: match URLs case-insensitively everywhere.
 
+The live workflows are kept as clean templates: inactive, with `PASTE_YOUR_GOOGLE_SHEET_URL_HERE` in
+Config. Test in a duplicate, never save a real sheet URL into them. The DataForSEO nodes must be
+1.7.1 or newer (restart n8n after updating: the old node stays in memory and silently drops new
+parameters). The Sheets template is also published in the n8n template library; a change to the live
+workflow does not reach it until the maintainer resubmits the exported JSON.
+
+## DataForSEO
+
+The Google SERP request exists in four places: `features/serp_source/dataforseo.py`, `site/app.js`
+(`serpTask`), and the SERP nodes of both n8n templates. Change them together.
+
+- Results are bought through the priority queue (task post, then polling), not live mode. Measured
+  2026-12-28: priority 117 s and $0.0024, standard 331 s and $0.0012, live 103 s and $0.004.
+- Every request sets `resolve_goto_urls`: Google returns results as `google.com/goto?url=...` and
+  without it no page can be fetched. Google's `srsltid` parameter is stripped from result URLs.
+- The API changes without notice. Before changing a request, read the endpoint's page (index:
+  https://docs.dataforseo.com/v3/llms.txt, every page also as `.md`) and measure with a real call;
+  write the measurement and its date into the feature README. Live calls cost money: say how much.
+
 ## Agent skill
 
-`skills/intent-labeler/SKILL.md` teaches agents to *use* the tool (this file is about *developing* it);
-`.claude/skills/intent-labeler` is a symlink to it. When you change CLI flags, warning codes, environment
-variables or the shape of `analysis.json`, update the skill too. `tests/test_skill.py` checks all but the shape.
+`skills/intent-labeler/` teaches agents to *use* the tool (this file is about *developing* it). It
+follows the open Agent Skills format (`SKILL.md` with `name` and `description`), so one directory
+serves Claude Code, Codex and others. `.claude/skills/intent-labeler` is a symlink to it, so Claude
+Code finds it in a clone; `npx skills add romek-rozen/intent-labeler` installs it elsewhere.
+
+- The skill installs the CLI from PyPI, so a flag it names must exist in the released version.
+- `env.example` in the skill is `.env.example` without the maintainer-only `N8N_*` section.
+- When you change CLI flags, warning codes, environment variables or the shape of `analysis.json`,
+  update the skill too. `tests/test_skill.py` checks all but the shape.
+
+## Releasing
+
+1. Move the `Unreleased` entries in `CHANGELOG.md` under `## X.Y.Z - date`; set the version in
+   `pyproject.toml` and `src/intent_labeler/__init__.py`.
+2. Push, then publish a GitHub release tagged `vX.Y.Z`. `.github/workflows/publish.yml` runs the
+   tests, checks that the tag matches the version and uploads to PyPI (Trusted Publishing, no token).
+
+A version number cannot be reused on PyPI. The README's relative links are made absolute in the
+package metadata (`hatch-fancy-pypi-readme` in `pyproject.toml`), so keep them relative in the file.
 
 ## Changing behaviour
 
@@ -102,6 +138,8 @@ pip install -e '.[dev,api,extract]'
 pytest -q
 python scripts/build_examples.py     # after touching report/ or the example data
 python scripts/run_examples.py       # live examples (needs LLM + DataForSEO, costs cents)
+python scripts/export_n8n_template.py   # after editing the live n8n workflows (needs N8N_* in .env)
+python -m build                      # wheel and source archive, as the release workflow builds them
 ```
 
 ## Language
