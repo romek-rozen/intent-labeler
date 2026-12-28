@@ -54,8 +54,13 @@ Give each analysis its own `--out` directory; a second run into the same one ove
 .venv/bin/intent-labeler --snapshot out/standing-desk/snapshot.json --out out/standing-desk-rerun
 ```
 
-- **Time:** a `--keyword` run takes two to five minutes, most of it waiting for Google results. Run it
-  with a timeout of at least ten minutes and do not retry while it is running.
+- **Queue:** choose `--serp-queue` for the user; the result is the same, only the wait and the price differ.
+  - `priority` (default): about 2 minutes. Use it when the user is waiting for one or a few keywords.
+  - `standard`: half the price, 5 minutes on average and sometimes much longer. Use it for a list of
+    keywords or when the user says there is no hurry; run it in the background.
+  - `live`: no faster than `priority` and more expensive. Use it only if the user asks for it.
+- **Time:** do not retry a run that is still waiting; every retry buys the results again. Give a
+  `priority` run a timeout of at least ten minutes.
 - **Cost:** a `--keyword` run costs about $0.03 in API fees. For a list of keywords, tell the user
   the estimated total and get a yes first.
 - **Market:** `--location` is a DataForSEO location code (2840 US, 2826 UK, 2616 Poland). It defaults to

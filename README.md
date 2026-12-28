@@ -95,7 +95,8 @@ on every example page and `scripts/run_model_comparison.py`.
 ## Use
 
 ```bash
-# 1. Live Google top 10 + traffic + search volume (needs DataForSEO; about $0.03 in API costs). Location 2616 = Poland, 2840 = US.
+# 1. Google top 10 + traffic + search volume (needs DataForSEO; about $0.03 in API costs, about 3 minutes).
+#    Location 2616 = Poland, 2840 = US. Add --serp-queue standard to pay half for the results and wait longer.
 intent-labeler --keyword "zagadki logiczne" --language pl --location 2616 --save-snapshot
 
 # 2. Any set of pages - a competitor list, your own site section, 20 URLs from a client

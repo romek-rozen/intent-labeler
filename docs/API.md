@@ -26,8 +26,12 @@ or input return `422` with a message.
 
 ```json
 {"keyword": "standing desk", "language": "en", "location_code": 2840, "depth": 10,
- "brief": "", "fetch_pages": true, "traffic": true, "volume": true}
+ "serp_queue": "priority", "brief": "", "fetch_pages": true, "traffic": true, "volume": true}
 ```
+
+`serp_queue` is how the Google results are bought: `priority` (default, about 2 minutes, $0.0024),
+`standard` (5 minutes on average and sometimes much longer, $0.0012) or `live` (about 2 minutes, $0.004).
+The request stays open while the task is in the queue, so set your client timeout accordingly.
 
 `traffic` adds a DataForSEO Labs traffic estimate per URL (about $0.013), `volume` adds search volume
 and seasonality (about $0.012). The response carries the DataForSEO costs in `snapshot.costs` and the

@@ -30,6 +30,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--location", type=int, default=2840,
                         help="DataForSEO location code (default: 2840 = US)")
     parser.add_argument("--depth", type=int, default=10, help="organic results to analyse (default: 10)")
+    parser.add_argument("--serp-queue", choices=tuple(serp_source.QUEUES), default=serp_source.DEFAULT_QUEUE,
+                        help="how to buy the Google results: priority (~2 min, $0.0024), standard "
+                             "(~5 min or more, $0.0012), live (~2 min, $0.004); default: priority")
     parser.add_argument("--traffic", choices=("auto", "on", "off"), default="auto",
                         help="DataForSEO traffic estimate per URL; auto = on for --keyword")
     parser.add_argument("--volume", choices=("auto", "on", "off"), default="auto",
@@ -45,7 +48,8 @@ def build_parser() -> argparse.ArgumentParser:
 def load_snapshot(args) -> Snapshot:
     if args.keyword:
         return serp_source.fetch_snapshot(args.keyword, location_code=args.location,
-                                          language_code=args.language, depth=args.depth)
+                                          language_code=args.language, depth=args.depth,
+                                          queue=args.serp_queue)
     if args.urls:
         urls = args.urls.read_text(encoding="utf-8").splitlines()
         return page_source.snapshot_from_urls(urls, language=args.language)

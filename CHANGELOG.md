@@ -2,11 +2,14 @@
 
 ## Unreleased
 
+- `serp_source`: Google results are bought through DataForSEO's priority queue by default instead of
+  live mode: the same wait (117 s against 103 s) for $0.0024 instead of $0.004. `--serp-queue`
+  (`serp_queue` in the API, `queue` in Python) selects `priority`, `standard` ($0.0012, 331 s measured,
+  can take much longer) or `live`.
 - `serp_source`: the SERP request sets `resolve_goto_urls`, so DataForSEO resolves Google redirect
   URLs. They now appear in country markets too (10 of 10 results for PL and US on 2026-12-28) and
-  following them from the client resolved only 1 of 10. The request takes about 100 s instead of 6 s
-  (timeout 300 s). Google's `srsltid` click identifier is removed from result URLs. Same in the site
-  playground. The SERP call now costs $0.004 (DataForSEO resolves poisoned SERPs by default).
+  following them from the client resolved only 1 of 10. Google's `srsltid` click identifier is removed
+  from result URLs. Same in the site playground.
 - Agent skill (`skills/intent-labeler/`) for Claude Code and other coding agents: setup, running the
   CLI, reading `analysis.json`. Tests keep its flags, warning codes and variables in step with the code.
 - `serp_source`: Google redirect URLs (`google.com/goto?url=...`) in organic results are resolved to

@@ -26,6 +26,7 @@ class KeywordRequest(BaseModel):
     language: str = "en"
     location_code: int = 2840
     depth: int = Field(10, ge=1, le=100)
+    serp_queue: str = Field(serp_source.DEFAULT_QUEUE, pattern="^(%s)$" % "|".join(serp_source.QUEUES))
     brief: str = ""
     fetch_pages: bool = True
     traffic: bool = True
@@ -68,7 +69,8 @@ def health() -> dict:
 @app.post("/analyze/keyword")
 def analyze_keyword(body: KeywordRequest, format: str = "json"):
     snapshot = serp_source.fetch_snapshot(body.keyword, location_code=body.location_code,
-                                          language_code=body.language, depth=body.depth)
+                                          language_code=body.language, depth=body.depth,
+                                          queue=body.serp_queue)
     if body.volume:
         search_volume.apply_search_volume(snapshot, location_code=body.location_code, language_code=body.language)
     if body.traffic:

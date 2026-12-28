@@ -99,7 +99,7 @@ modelSelect.innerHTML = MODELS.map((m) => `<option value="${m.id}">${m.label} - 
 const currentModel = () => MODELS.find((m) => m.id === modelSelect.value);
 const currentModelLabel = (id) => (MODELS.find((m) => m.id === id) || { label: id }).label;
 
-const PRICE = { serp: 0.004, page: 0.00015, traffic: 0.013, volume: 0.012 };
+const PRICE = { serp: 0.0024, page: 0.00015, traffic: 0.013, volume: 0.012 };
 function updateEstimate() {
   const dfs = sourceMode() === "dataforseo";
   const pages = dfs && $("#pgPages").checked ? 10 * PRICE.page : 0;
@@ -164,19 +164,49 @@ const resetSpend = () => Object.keys(spend).forEach((k) => (spend[k] = 0));
 const usd = (v) => `$${v.toFixed(v < 0.01 ? 5 : 4)}`;
 
 // DataForSEO straight from the browser (their API allows it: CORS *).
-async function dataforseo(path, task, bucket, timeoutMs = 90000) {
+// One request: POST with a task, GET without. Returns the first task of the answer, whatever its status.
+async function dfsCall(path, task, timeoutMs = 90000) {
   const auth = btoa(`${keyFields.dfsLogin.value.trim()}:${keyFields.dfsPassword.value.trim()}`);
   const res = await fetch(`https://api.dataforseo.com/v3/${path}`, {
-    method: "POST", headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
-    body: JSON.stringify([task]), signal: AbortSignal.timeout(timeoutMs),
+    method: task ? "POST" : "GET", headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
+    body: task ? JSON.stringify([task]) : undefined, signal: AbortSignal.timeout(timeoutMs),
   }).catch((e) => { throw new Error(e.name === "TimeoutError" ? `DataForSEO did not answer within ${timeoutMs / 1000} seconds` : `cannot reach DataForSEO (${e.message})`); });
   const body = await res.json().catch(() => ({}));
   const t = body?.tasks?.[0];
-  if (bucket) spend[bucket] += Number(t?.cost || body?.cost || 0);
-  if (!res.ok || body.status_code !== 20000 || !t || t.status_code !== 20000) {
+  if (!res.ok || body.status_code !== 20000 || !t) {
     throw new Error(`DataForSEO: ${t?.status_message || body?.status_message || res.status}`);
   }
+  return t;
+}
+
+async function dataforseo(path, task, bucket, timeoutMs = 90000) {
+  const t = await dfsCall(path, task, timeoutMs);
+  if (bucket) spend[bucket] += Number(t.cost || 0);
+  if (t.status_code !== 20000) throw new Error(`DataForSEO: ${t.status_message || t.status_code}`);
   return t.result?.[0] || {};
+}
+
+// Google results through DataForSEO's priority queue: post a task, then ask for it until it is ready.
+// Measured 2026-12-28: ready in 117 s for $0.0024, against 103 s and $0.004 for live mode.
+const SERP_PENDING = [20100, 40601, 40602]; // created, handed to the engine, in queue
+async function serpTask(task, onWait) {
+  const posted = await dfsCall("serp/google/organic/task_post", { ...task, priority: 2 });
+  if (!SERP_PENDING.includes(posted.status_code) || !posted.id) throw new Error(`DataForSEO: ${posted.status_message || "task was not created"}`);
+  const started = Date.now();
+  for (;;) {
+    await new Promise((resolve) => setTimeout(resolve, 10000));
+    const seconds = Math.round((Date.now() - started) / 1000);
+    if (onWait) onWait(seconds);
+    const t = await dfsCall(`serp/google/organic/task_get/advanced/${posted.id}`, null);
+    if (SERP_PENDING.includes(t.status_code)) {
+      if (seconds > 900) throw new Error("DataForSEO: the Google results are still in the queue after 15 minutes, try again later");
+      continue;
+    }
+    // The settled cost comes with the result; the one quoted at posting can be higher.
+    spend.serp += Number(t.cost ?? posted.cost ?? 0);
+    if (t.status_code !== 20000) throw new Error(`DataForSEO: ${t.status_message || t.status_code}`);
+    return t.result?.[0] || {};
+  }
 }
 
 // Google's click identifier is not part of the page's address; with it the traffic lookup finds nothing.
@@ -184,13 +214,13 @@ function withoutTracking(url) {
   try { const u = new URL(url); u.searchParams.delete("srsltid"); return u.toString(); } catch { return url || ""; }
 }
 
-async function fetchSerp(keyword) {
-  const r = await dataforseo("serp/google/organic/live/advanced", {
+async function fetchSerp(keyword, onWait) {
+  const r = await serpTask({
     keyword, location_code: Number(country.value), language_code: language.value, device: "desktop", depth: 10,
     // Google now returns results as google.com/goto?url=... redirects; a browser cannot follow them,
-    // so DataForSEO resolves them. Included in the price, but it takes up to 260 seconds.
+    // so DataForSEO resolves them. Included in the price.
     resolve_goto_urls: true,
-  }, "serp", 300000);
+  }, onWait);
   const features = { people_also_ask: [], related_searches: [], ai_overview: "", item_types: r.item_types || [] };
   const results = [];
   for (const item of r.items || []) {
@@ -708,9 +738,10 @@ $("#playground").addEventListener("submit", async (event) => {
   status.textContent = "";
   try {
     let results, features = { people_also_ask: [], related_searches: [], ai_overview: "", item_types: [] };
-    steps.start(0, dfsMode ? "usually 1-2 min (up to 5), DataForSEO fetches Google live and resolves redirect links" : "");
+    const serpNote = "usually 2-3 min: DataForSEO queues the query, fetches Google and resolves redirect links";
+    steps.start(0, dfsMode ? serpNote : "");
     if (dfsMode) {
-      ({ results, features } = await fetchSerp(keyword));
+      ({ results, features } = await fetchSerp(keyword, (s) => steps.detail(0, `${s} s, ${serpNote}`)));
     } else {
       results = parseResults($("#pgResults").value);
       if (results.length < 2) throw new Error("add at least two results, one per line");

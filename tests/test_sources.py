@@ -42,19 +42,52 @@ def test_dataforseo_payload_is_normalised():
     assert snap.people_also_ask == ["Q1?"] and snap.related_searches == ["desk ikea"]
 
 
-def test_serp_request_asks_dataforseo_to_resolve_redirects(monkeypatch):
+def _fake_dataforseo(monkeypatch, answers):
+    """Serve canned DataForSEO answers in order and record what was sent."""
     import io, json
     from intent_labeler.features.serp_source import dataforseo
-    sent = {}
+    calls = []
 
     def fake_urlopen(request, timeout):
-        sent.update(json.loads(request.data)[0], timeout=timeout)
-        return io.BytesIO(json.dumps({"tasks": [{"status_code": 20000, "result": [{"items": []}]}]}).encode())
+        calls.append({"url": request.full_url, "timeout": timeout,
+                      "task": json.loads(request.data)[0] if request.data else None})
+        return io.BytesIO(json.dumps({"tasks": [answers.pop(0)]}).encode())
 
     monkeypatch.setattr(dataforseo, "credentials", lambda: "token")
     monkeypatch.setattr(dataforseo.urllib.request, "urlopen", fake_urlopen)
-    dataforseo.fetch_raw("desk", location_code=2840, language_code="en")
-    assert sent["resolve_goto_urls"] is True and sent["timeout"] >= 260  # DataForSEO's documented maximum
+    return dataforseo, calls
+
+
+def test_serp_request_asks_dataforseo_to_resolve_redirects(monkeypatch):
+    dataforseo, calls = _fake_dataforseo(monkeypatch, [{"status_code": 20000, "result": [{"items": []}]}])
+    dataforseo.fetch_raw("desk", location_code=2840, language_code="en", queue="live")
+    assert calls[0]["url"].endswith("/live/advanced") and calls[0]["task"]["resolve_goto_urls"] is True
+    assert calls[0]["timeout"] >= 260  # DataForSEO's documented maximum turnaround
+
+
+def test_queued_serp_task_is_posted_then_polled_until_ready(monkeypatch):
+    dataforseo, calls = _fake_dataforseo(monkeypatch, [
+        {"status_code": 20100, "id": "task-1", "cost": 0.0036},          # created
+        {"status_code": 40602, "status_message": "Task In Queue."},       # not ready: wait, not an error
+        {"status_code": 20000, "cost": 0.0024, "result": [{"items": []}]},
+    ])
+    waits = []
+    raw = dataforseo.fetch_raw("desk", location_code=2840, language_code="en", sleep=waits.append)
+    assert calls[0]["url"].endswith("/task_post") and calls[0]["task"]["priority"] == 2  # default queue
+    assert calls[0]["task"]["resolve_goto_urls"] is True
+    assert [c["url"].rsplit("/", 1)[-1] for c in calls[1:]] == ["task-1", "task-1"] and len(waits) == 2
+    assert raw["tasks"][0]["cost"] == 0.0024  # the settled cost, not the one quoted at posting
+
+
+def test_standard_queue_uses_normal_priority_and_a_failed_task_is_an_error(monkeypatch):
+    import pytest
+    dataforseo, calls = _fake_dataforseo(monkeypatch, [
+        {"status_code": 40501, "status_message": "Invalid Field: 'location_code'."}])
+    with pytest.raises(dataforseo.SerpApiError, match="Invalid Field"):
+        dataforseo.fetch_raw("desk", location_code=1, language_code="en", queue="standard", sleep=lambda s: None)
+    assert calls[0]["task"]["priority"] == 1
+    with pytest.raises(dataforseo.SerpApiError, match="unknown queue"):
+        dataforseo.fetch_raw("desk", location_code=2840, language_code="en", queue="fast")
 
 
 def test_google_click_identifier_is_removed_from_result_urls():
