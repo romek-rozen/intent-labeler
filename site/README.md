@@ -22,8 +22,7 @@ browser on the visitor's own keys:
 - DataForSEO links on the page use the affiliate link https://skq.pl/data4seo and the n8n link uses https://skq.pl/n8n (both marked `sponsored`, labelled "affiliate link"). The short links are redirects we control, so the target can change without a rebuild.
 
 **Public results** ("Public" is the default) are sent once after the run to an n8n webhook
-(`n8n.nimblio.work/webhook/intent-labeler-contribution`, workflow "Intent Labeler - collect public
-contributions"). It accepts only the site's origin, validates the record (shape, size, no secrets) and
+(`COLLECT_URL` in `app.js`; the address has to be in the page, so it is public by nature). It accepts only the site's origin, validates the record (shape, size, no secrets) and
 stores it in the n8n data table `intent_labeler_contributions` with `status = new`. It always answers
 `{"ok":true}`, so a spammer learns nothing. Nothing is published. Two bot traps, checked in the browser
 and again in n8n: a hidden honeypot field `website` that people never fill, and `elapsed_ms` since the

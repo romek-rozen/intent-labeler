@@ -60,8 +60,7 @@ Rules:
 contract and the coverage/share rules in JavaScript - when you change those in Python, change them
 there too. Never put an API key in the site.
 
-Public playground results are sent to an n8n webhook (workflow `3QW1NFUnVRVMYPkU` on
-n8n.nimblio.work) that validates them and stores them in the data table `intent_labeler_contributions`;
+Public playground results are sent to an n8n webhook (`COLLECT_URL` in `site/app.js`) that validates them and stores them in the data table `intent_labeler_contributions`;
 see `site/README.md`. The webhook accepts only the site's origin and has two bot traps (honeypot field,
 minimum time). If you change the record shape in `publicRecord()` in `site/app.js`, change the n8n
 validation too.
@@ -75,8 +74,8 @@ there is moderation. Review content before merging; never edit a contributor's n
 `n8n-template/` holds two n8n workflow exports: a Google Sheets batch (official Sheets nodes) and a
 webhook with two lanes (verified DataForSEO nodes, also on n8n Cloud, vs HTTP Request). Their
 Code nodes re-implement the counting rules in JavaScript (like `site/app.js`); keep all three in step
-with `features/metrics` and `features/form_decision`. The live copies are workflows `fOsP70JjwnJjHhPO` (Sheets)
-and `TrPsqb5yieit1G00` (webhook) in the "Intent Labeler" folder on n8n.nimblio.work; run
+with `features/metrics` and `features/form_decision`. The live copies are on the maintainer's n8n instance; its
+address and the workflow IDs are read from `.env` (`N8N_*`, see `.env.example`), never written in the repository. Run
 `scripts/export_n8n_template.py` after editing (credentials stripped). DataForSEO returns traffic
 targets lowercased: match URLs case-insensitively everywhere.
 
