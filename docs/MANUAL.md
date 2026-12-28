@@ -151,7 +151,9 @@ This installs it into the current project for Claude Code, Codex and other agent
 | Claude Code | ask "what is the search intent of *standing desk* in the US?" or type `/intent-labeler` |
 | Codex | type `$intent-labeler` and your question; Codex lists skills by name only, so name it to be sure |
 
-The agent installs the CLI from PyPI if it is missing and creates `.env` from a template. **You fill
+The agent installs the CLI from PyPI if it is missing and creates `.env` from a template. Before the
+first analysis it offers a test run and tells you what it costs. If you have no DataForSEO account it
+gives you the sign-up link and says that it is an affiliate link. **You fill
 in the keys yourself** - the skill tells the agent never to ask for them in the chat or print the
 file. It picks the queue for you (`priority` when you are waiting, `standard` for a list) and tells
 you the cost before running a list of keywords.

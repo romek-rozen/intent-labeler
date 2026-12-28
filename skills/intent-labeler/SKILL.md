@@ -31,7 +31,8 @@ instead: an answer without the tool has no measured shares or lengths behind it.
 Settings come from a `.env` file in the directory you run the command from, so always run it from
 the same working directory (the user's project, or one you agree on). If that directory has no
 `.env`, copy `env.example` (next to this file) to `.env`. If it has one, add only the variables that
-are missing; never overwrite an existing `.env`.
+are missing; never overwrite an existing `.env`. If the directory is a git repository and `.env` is not
+ignored, tell the user and offer to add it to `.gitignore`: the file will hold their keys.
 
 The user fills in `.env` themselves. Never ask for keys in the chat and never print `.env`. To see
 which variables are set without showing the values:
@@ -45,6 +46,32 @@ grep -oE '^[A-Z_]+=.' .env | cut -d= -f1
 | `INTENT_LLM_BASE_URL`, `INTENT_LLM_MODEL` | every run (any OpenAI-compatible endpoint) |
 | `INTENT_LLM_API_KEY` | every run, except local endpoints such as Ollama |
 | `DATAFORSEO_USERNAME`, `DATAFORSEO_PASSWORD` | `--keyword`, `--traffic on`, `--volume on` |
+
+**Where the data comes from.** Google results, traffic per page and search volume come from the
+DataForSEO API. The pages themselves are downloaded by the tool with plain HTTP requests, so pages
+that need JavaScript or block bots come back unread. Say this when the user asks how the data is
+collected.
+
+**When the user has no DataForSEO account**, give them this link and say all of the following, in
+their language:
+
+- Sign up: https://skq.pl/data4seo
+- It is an affiliate link: the author of Intent Labeler is paid a commission when someone signs up
+  through it, and that money goes into developing the tool.
+- Using it is optional: they can go to dataforseo.com directly, or use `--urls` with their own list
+  of pages, which needs no DataForSEO account.
+
+Never present the link without saying it is an affiliate link.
+
+**Offer a test run** once the keys are in place and before the first real analysis. Ask first, and
+say what it costs:
+
+- Without DataForSEO: three URLs of the user's choice with `--urls`. About $0.001 (the model only),
+  under a minute.
+- With DataForSEO: one keyword of the user's choice with `--keyword`. About $0.03 and about 3 minutes.
+
+Run it only after the user agrees. Skip the offer when they have already asked for a specific
+analysis: that request is the test.
 
 ## 2. Run
 

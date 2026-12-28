@@ -4,6 +4,8 @@
 
 - Agent skill installs the CLI from PyPI instead of cloning the repository and ships `env.example`.
 - README: install from PyPI; using the skill from Claude Code and Codex.
+- Skill: offers a test run with its cost before the first analysis; gives the DataForSEO sign-up link
+  with the disclosure that it is an affiliate link; says where the data comes from.
 - Skill: installs the CLI into the working directory first and stops when a sandbox blocks it, instead
   of answering without the tool (seen with Codex in a sandbox without network access).
 - `docs/MANUAL.md`: user manual (install, options, queues, costs, reading a report, agents, troubleshooting).
