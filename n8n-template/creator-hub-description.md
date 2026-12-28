@@ -17,7 +17,7 @@ SEO specialists, content strategists and agencies who plan pages and briefs from
 * Results go to the Summary, Intents and Results tabs, with the cost of every keyword.
 
 ### How to use
-1. Copy the template sheet (link in the Setup note) and paste its URL into **Config**.
+1. Copy the template sheet (link in the yellow note) and paste its URL into **Config**.
 2. Install the verified DataForSEO node, then add DataForSEO, OpenRouter and Google Sheets credentials.
 3. Add keywords with country and language codes, then run.
 

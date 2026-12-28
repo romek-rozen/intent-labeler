@@ -116,8 +116,8 @@ the sheet from the services' own answers.
 ## Files
 
 - `intent-labeler-google-sheets.json` - the workflow export (credentials are references; set your own).
-- `creator-hub-description.md` - the description submitted to the n8n Creator Hub (same text as the
-  yellow sticky note).
+- `creator-hub-description.md` - the description submitted to the n8n Creator Hub (the yellow
+  sticky note in the workflow is its short form: how it works, setup steps, customization).
 - `README.md` - this file.
 
 ## Updating the export

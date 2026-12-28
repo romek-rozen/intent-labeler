@@ -86,6 +86,11 @@ Config. Test in a duplicate, never save a real sheet URL into them. The DataForS
 parameters). The Sheets template is also published in the n8n template library; a change to the live
 workflow does not reach it until the maintainer resubmits the exported JSON.
 
+Sticky notes follow the n8n template guidelines (a submission was rejected over them): one yellow
+overview note (`How it works`, `Setup steps` as `- [ ]`, `Customization`), and white notes (colour 7)
+with a short `##` title that each fully contain their nodes. No note overlaps another and no node sits
+outside a note.
+
 ## DataForSEO
 
 The Google SERP request exists in four places: `features/serp_source/dataforseo.py`, `site/app.js`

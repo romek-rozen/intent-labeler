@@ -2,6 +2,110 @@
   "name": "Label search intent from Google top 10 with DataForSEO, OpenRouter and Google Sheets",
   "nodes": [
     {
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        -528
+      ],
+      "parameters": {
+        "content": "## Label search intent from Google's top 10\n\n### How it works\n\n1. Reads the keywords with an empty status from the Keywords tab of your Google Sheet.\n2. DataForSEO fetches Google's top 10 and, if switched on, reads every page, the search volume and the traffic per URL.\n3. An OpenRouter model groups the results into search intents and names the form each one expects. It never produces a number.\n4. Code nodes count the share of results and traffic per intent, the reference length and warnings such as a mixed results page.\n5. Writes the Summary, Intents and Results tabs and marks each keyword done with its cost.\n\n### Setup steps\n\n- [ ] Copy the template sheet: https://docs.google.com/spreadsheets/d/1jgeI2wWxi5eD2d89ztmebuPbdXxdeBEOK-HXDM6FJJE/copy and paste your copy's URL into **Config** (spreadsheet_url).\n- [ ] Install the verified DataForSEO node and add a DataForSEO API credential (API login and password). No account yet? [Sign up](https://skq.pl/data4seo) (affiliate link: the author is paid a commission, which goes into developing this tool).\n- [ ] Add an OpenRouter credential to **OpenRouter Chat Model**.\n- [ ] Add a Google Sheets OAuth2 credential to **Read Keywords tab** and the three Write nodes.\n- [ ] In the Keywords tab add keyword, country_code (2840 US, 2826 UK, 2616 PL, 2276 DE) and language_code (en, pl, de). Leave status empty and execute the workflow.\n\n### Customization\n\nSwitch page reading, search volume or traffic off in **Config**, pick another model or edit the prompt. Method, playground and example reports: https://romek-rozen.github.io/intent-labeler/",
+        "width": 560,
+        "height": 960
+      }
+    },
+    {
+      "name": "Step 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -80
+      ],
+      "parameters": {
+        "content": "## Read pending keywords\n\nConfig holds every setting. Rows of the Keywords tab with an empty status are processed one at a time, up to max_keywords.",
+        "width": 1312,
+        "height": 464,
+        "color": 7
+      }
+    },
+    {
+      "name": "Step 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        0
+      ],
+      "parameters": {
+        "content": "## Collect SERP, page and demand data\n\nDataForSEO returns Google's top 10 and, when switched on in Config, every page as markdown, search volume with monthly history and traffic per URL. Each call records its cost.",
+        "width": 2656,
+        "height": 384,
+        "color": 7
+      }
+    },
+    {
+      "name": "Step 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3984,
+        -32
+      ],
+      "parameters": {
+        "content": "## Group with a model, count with code\n\nThe model sees titles, snippets and page digests, never numbers, and returns groups of result IDs. The Code node validates them and counts shares, length and warnings.",
+        "width": 864,
+        "height": 640,
+        "color": 7
+      }
+    },
+    {
+      "name": "Step 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4880,
+        64
+      ],
+      "parameters": {
+        "content": "## Write results to Google Sheets\n\nOne row in Summary, one per intent in Intents, one per result in Results. The keyword row gets its status, time and cost, then the loop takes the next keyword.",
+        "width": 1968,
+        "height": 320,
+        "color": 7
+      }
+    },
+    {
+      "name": "Costs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        -528
+      ],
+      "parameters": {
+        "content": "## Costs per keyword\n\nMeasured September 2026 (Google top 10: December 2026).\n\n- Google top 10 (priority queue, 2-3 minutes): $0.0024\n- Read 10 pages: about $0.0015\n- Search volume with 8 years of history: about $0.012\n- Traffic per URL: about $0.013\n- Grouping with a low-cost model: about $0.001 (the Basic LLM Chain does not report it; see your OpenRouter activity)\n- **Full run: about $0.03**\n\nSwitch read_pages, search_volume or traffic off in **Config** to pay less. Top 10 and grouping only: about $0.0035.",
+        "width": 720,
+        "height": 416,
+        "color": 7
+      }
+    },
+    {
+      "name": "How it counts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        -528
+      ],
+      "parameters": {
+        "content": "## How the numbers are counted\n\n- **coverage**: share of results that address the intent (a page can address several)\n- **share**: a result in k intents counts 1/k to each, so shares add up to 100%\n- **traffic_share**: from estimated traffic per URL; unknown pages are left out, never counted as zero\n- **reference_length_words**: median words of the dominant intent's pages; empty with a reason when the sample cannot support a number\n- **seasonality_index**: best calendar month / worst, averaged over 3 years; 2 or more is clearly seasonal\n- **warnings**: mixed_serp, consider_separate_pages, traffic_disagrees, serp_does_not_want_an_article, unassigned_results\n\nPages under 150 words are marked thin and left out of lengths.",
+        "width": 800,
+        "height": 416,
+        "color": 7
+      }
+    },
+    {
       "name": "Run on pending keywords",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -96,7 +200,7 @@
       "type": "n8n-nodes-dataforseo.dataForSeoSerpApi",
       "typeVersion": 1,
       "position": [
-        1120,
+        1344,
         192
       ],
       "parameters": {
@@ -125,7 +229,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1344,
+        1568,
         192
       ],
       "parameters": {
@@ -137,7 +241,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1568,
+        1792,
         192
       ],
       "parameters": {
@@ -180,7 +284,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1792,
+        2016,
         128
       ],
       "parameters": {
@@ -193,7 +297,7 @@
       "typeVersion": 1,
       "onError": "continueRegularOutput",
       "position": [
-        2016,
+        2240,
         128
       ],
       "parameters": {
@@ -216,7 +320,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2240,
+        2464,
         128
       ],
       "parameters": {
@@ -228,7 +332,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2464,
+        2688,
         192
       ],
       "parameters": {
@@ -260,7 +364,7 @@
       "typeVersion": 1,
       "onError": "continueRegularOutput",
       "position": [
-        2688,
+        2912,
         128
       ],
       "parameters": {
@@ -287,7 +391,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2912,
+        3136,
         128
       ],
       "parameters": {
@@ -299,7 +403,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3136,
+        3360,
         192
       ],
       "parameters": {
@@ -331,7 +435,7 @@
       "typeVersion": 1,
       "onError": "continueRegularOutput",
       "position": [
-        3360,
+        3584,
         128
       ],
       "parameters": {
@@ -353,7 +457,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3584,
+        3808,
         128
       ],
       "parameters": {
@@ -365,7 +469,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3808,
+        4032,
         192
       ],
       "parameters": {
@@ -396,7 +500,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4016,
+        4240,
         112
       ],
       "parameters": {
@@ -408,7 +512,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4480,
+        4704,
         128
       ],
       "parameters": {
@@ -420,144 +524,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4704,
+        4928,
         192
       ],
       "parameters": {
         "jsCode": "// One row for Summary, one per intent for Intents, one per result for Results, and the status update for the Keywords row.\nconst s = $input.first().json;\nconst cfg = $('Config').first().json;\nconst date = new Date().toISOString().slice(0, 10);\nconst r4 = v => (v == null ? '' : Math.round(v * 10000) / 10000);\nconst d = s.decision || {};\nconst dem = s.demand || {};\nconst season = dem.season || {};\nconst cost = s.cost;\nconst dfs = cost.serp + cost.pages + cost.volume + cost.traffic;\nconst summary = [[\n  date, s.keyword, s.country_code, s.language_code, cfg.model, s.results.length, s.results.filter(r => r.fetch_status === 'ok').length,\n  d.dominant || '', d.form || '', r4(d.share), d.genre || '', d.article_fits == null ? '' : String(d.article_fits), d.length ?? '', d.basis || '',\n  dem.volume ?? '', dem.cpc ?? '', season.index ?? '', season.peak_month ?? '',\n  s.error ? 'error: ' + s.error : (d.warnings || []).join(', '), (s.labels && s.labels.summary) || '',\n  r4(dfs), r4(cost.model), s.tokens.in, s.tokens.out\n]];\nconst intents = (s.rows || []).map(r => [date, s.keyword, r.title, r.intent_type, r.searcher_goal, r.form, r4(r.coverage), r4(r.share), r4(r.traffic), r.ranks.join(', '), r.median_words ?? '', r.evidence]);\nif (!intents.length) intents.push([date, s.keyword, '(no intents: ' + (s.error || 'unknown') + ')']);\nconst intentOf = id => (s.rows || []).filter(r => r.result_ids.includes(id)).map(r => r.title).join('; ');\nconst results = s.results.map(r => [date, s.keyword, r.rank, r.url, r.title, r.domain, intentOf(r.result_id), r.words ?? '', r.fetch_status, r.etv ?? '']\n  .concat(r.elements ? [r.elements.tables, r.elements.ordered_lists + r.elements.unordered_lists, r.elements.images, r.elements.videos] : ['', '', '', '']));\nif (!results.length) results.push([date, s.keyword, '', '(no results: ' + (s.error || 'unknown') + ')']);\n// Google Sheets nodes map fields by column name, so every row becomes an object keyed by the tab's header.\nconst HEAD = {\n  summary: ['date','keyword','country_code','language_code','model','results','pages_read','dominant_intent','dominant_form','dominant_share','expected_genre','article_fits','reference_length_words','length_basis','search_volume','cpc','seasonality_index','peak_month','warnings','summary','cost_dataforseo_usd','cost_openrouter_usd','tokens_in','tokens_out'],\n  intents: ['date','keyword','intent','intent_type','searcher_goal','form','coverage','share','traffic_share','ranks','median_words','evidence'],\n  results: ['date','keyword','rank','url','title','domain','intents','words','fetch_status','traffic_etv','tables','lists','images','videos']\n};\nconst obj = (head, row) => Object.fromEntries(head.map((h, i) => [h, row[i] ?? '']));\nreturn [{ json: {\n  summary: obj(HEAD.summary, summary[0]), intents: intents.map(r => obj(HEAD.intents, r)), results: results.map(r => obj(HEAD.results, r)),\n  keyword_row: { row_number: s.row_number, status: s.error ? 'error' : 'done', processed_at: new Date().toISOString(), cost_usd: r4(dfs + cost.model) }\n} }];"
-      }
-    },
-    {
-      "name": "Template description",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        16,
-        -1200
-      ],
-      "parameters": {
-        "content": "## Try it out!\n### This n8n template reads Google's top 10 for every keyword in a Google Sheet and tells you what the results page actually wants: which search intents it serves, in what form, and how long the winning pages are.\n\n**Good to know**\n* A full run costs about $0.03 per keyword in API fees (DataForSEO about $0.029, OpenRouter about $0.001). SERP and grouping only: about $0.0035. Google results take 2-3 minutes per keyword: DataForSEO queues the query and resolves Google's redirect links.\n* The model runs in a Basic LLM Chain, which does not report its cost: check it in your OpenRouter activity (about $0.001 per keyword with openai/gpt-6-luna).\n* The model only **groups** results. Every number is **counted** in Code nodes, so each figure in the sheet can be recomputed by hand.\n\n### Who's it for\nSEO specialists, content strategists and agencies who plan pages and briefs from real search results.\n\n### How it works\n* The verified DataForSEO nodes fetch Google's top 10 and, if switched on, reads every page, the search volume with seasonality and the traffic per URL.\n* A low-cost OpenRouter model groups the results into search intents and names the form each one expects.\n* Code nodes compute share of results and traffic per intent, reference length, content form, seasonality and warnings such as a mixed SERP or \"this query does not want an article\".\n* Results go to the Summary, Intents and Results tabs, with the cost of every keyword.\n\n### How to use\n1. Copy the template sheet (link in the Setup note) and paste its URL into **Config**.\n2. Add DataForSEO (HTTP Basic Auth), OpenRouter and Google Sheets credentials.\n3. Add keywords with country and language codes, then run.\n\n### Requirements\n* [DataForSEO](https://skq.pl/data4seo) account (affiliate link), OpenRouter API key, Google account\n\n### Customising this workflow\nSwitch page reading, search volume or traffic off in **Config**, pick another model or edit the prompt. The method is open source: github.com/romek-rozen/intent-labeler",
-        "height": 1160,
-        "width": 640
-      }
-    },
-    {
-      "name": "Setup",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        688,
-        -1152
-      ],
-      "parameters": {
-        "content": "## Setup (5 minutes)\n\n1. **Copy the sheet:** https://docs.google.com/spreadsheets/d/1jgeI2wWxi5eD2d89ztmebuPbdXxdeBEOK-HXDM6FJJE/copy\n2. Paste your copy's URL into **Config -> spreadsheet_url**.\n3. Credentials:\n   - **DataForSEO** - install the verified DataForSEO node once, then add a DataForSEO API credential with your API login and API password (dashboard -> API access). No account yet? https://skq.pl/data4seo\n   - **OpenRouter** - an OpenRouter credential on the OpenRouter Chat Model (openrouter.ai/keys)\n   - **Google Sheets OAuth2** - on the Read Keywords and Write nodes\n4. In the **Keywords** tab add keyword, country_code (2840 US, 2826 UK, 2616 PL, 2276 DE, 2250 FR, 2380 IT) and language_code (en, pl, de...). Leave **status** empty.\n5. **Execute workflow.** Each keyword gets status done or error, the time and its cost. To rerun a keyword, clear its status.",
-        "height": 400,
-        "width": 640,
-        "color": 7
-      }
-    },
-    {
-      "name": "Costs and switches",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        736,
-        -688
-      ],
-      "parameters": {
-        "content": "## Costs per keyword (measured Sept 2026, SERP Dec 2026)\n\n- Google top 10 (SERP, priority queue, 2-3 minutes): $0.0024\n- Read 10 pages (content parsing): ~$0.0015\n- Search volume + 8 years of history: ~$0.012\n- Traffic per URL: ~$0.013\n- Grouping (openai/gpt-6-luna): ~$0.001 (not reported by the chain)\n- **Full run**: **~$0.03**\n\nSwitch steps off in **Config** (read_pages, search_volume, traffic) to pay less. SERP + model only: ~$0.0035.\n\nOther low-cost models that kept the contract: deepseek/deepseek-v4.1-flash, nvidia/nemotron-3.5-lightning, google/gemma-4-26b-a4b-it, google/gemma-4-31b-it, qwen/qwen3.8-flash, xiaomi/mimo-v2.6-flash. Pick a model without heavy reasoning - grouping ten results does not need it. The Basic LLM Chain does not report the model cost; see it in your OpenRouter activity.",
-        "height": 400,
-        "width": 712,
-        "color": 7
-      }
-    },
-    {
-      "name": "How it counts",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2432,
-        -800
-      ],
-      "parameters": {
-        "content": "## How the numbers are counted\n\n- **coverage** - share of results that address the intent (a page can address several)\n- **share** - a result in k intents counts 1/k to each, so shares add up to 100%\n- **traffic_share** - from estimated traffic per URL; pages the database does not know are left out, never counted as zero\n- **reference_length_words** - median words of the dominant intent's pages; empty with a reason (insufficient_sample, spread_too_wide) when the sample cannot support a number\n- **seasonality_index** - best calendar month / worst, averaged over 3 years; 2 or more is clearly seasonal\n- **warnings** - mixed_serp, consider_separate_pages, traffic_disagrees, serp_does_not_want_an_article, unassigned_results\n\nPages under 150 words are marked thin (JavaScript shell or bot wall) and are left out of lengths; the model still groups them from title and snippet.",
-        "height": 400,
-        "width": 720,
-        "color": 7
-      }
-    },
-    {
-      "name": "Step 1",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        192,
-        0
-      ],
-      "parameters": {
-        "content": "## 1. Read pending keywords from Google Sheets\nConfig holds every setting. The Keywords tab is read and rows with an empty **status** are processed one at a time (up to max_keywords).\n\n[Read more about the Google Sheets node](https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googlesheets/)",
-        "height": 380,
-        "width": 900,
-        "color": 7
-      }
-    },
-    {
-      "name": "Step 2",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1104,
-        -112
-      ],
-      "parameters": {
-        "content": "## 2. Collect SERP, page and demand data from DataForSEO\nGoogle top 10, then - if switched on in Config - every page as markdown (words, a 400-character digest, tables, lists, images, video), search volume with 8 years of monthly history, and traffic per URL. Each step records its cost as reported by DataForSEO.\n\n[Read more about the DataForSEO SERP API](https://docs.dataforseo.com/v3/serp/google/organic/task_post/) - [OnPage content parsing](https://docs.dataforseo.com/v3/on_page/content_parsing/live/) - [Labs keyword overview](https://docs.dataforseo.com/v3/dataforseo_labs/google/keyword_overview/live/)",
-        "height": 520,
-        "width": 2620,
-        "color": 7
-      }
-    },
-    {
-      "name": "Step 3",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        3792,
-        -64
-      ],
-      "parameters": {
-        "content": "## 3. Group with the Labeler (Basic LLM Chain), count with code\nThe model sees titles, snippets and page digests - no numbers - and returns groups of result IDs. The Code node validates the answer and computes coverage, split shares, traffic share, reference length and warnings.\n\n[Read more about OpenRouter structured outputs](https://openrouter.ai/docs/features/structured-outputs)",
-        "height": 440,
-        "width": 900,
-        "color": 7
-      }
-    },
-    {
-      "name": "Step 4",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        4704,
-        -64
-      ],
-      "parameters": {
-        "content": "## 4. Write results back to Google Sheets\nOne row in Summary, one per intent in Intents, one per result in Results. The keyword row gets status (done or error), the time and the cost, and the loop moves to the next keyword.\n\n[Read more about the Google Sheets node](https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googlesheets/)",
-        "height": 440,
-        "width": 1100,
-        "color": 7
-      }
-    },
-    {
-      "name": "Example output",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1536,
-        -944
-      ],
-      "parameters": {
-        "content": "## Example output\n![](https://romek-rozen.github.io/intent-labeler/og-image.png#full-width)\n\nThe same method as a browser playground with full reports: [romek-rozen.github.io/intent-labeler](https://romek-rozen.github.io/intent-labeler/) - see the example for [\"seo agency london\"](https://romek-rozen.github.io/intent-labeler/examples/seo-agency-london.html).",
-        "height": 560,
-        "width": 760
       }
     },
     {
@@ -594,7 +565,7 @@
       "typeVersion": 2,
       "executeOnce": true,
       "position": [
-        4928,
+        5152,
         192
       ],
       "parameters": {
@@ -606,7 +577,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        5152,
+        5376,
         192
       ],
       "parameters": {
@@ -644,7 +615,7 @@
       "typeVersion": 2,
       "executeOnce": true,
       "position": [
-        5376,
+        5600,
         192
       ],
       "parameters": {
@@ -656,7 +627,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        5600,
+        5824,
         192
       ],
       "parameters": {
@@ -694,7 +665,7 @@
       "typeVersion": 2,
       "executeOnce": true,
       "position": [
-        5808,
+        6032,
         192
       ],
       "parameters": {
@@ -706,7 +677,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        6032,
+        6256,
         192
       ],
       "parameters": {
@@ -744,7 +715,7 @@
       "typeVersion": 2,
       "executeOnce": true,
       "position": [
-        6256,
+        6480,
         192
       ],
       "parameters": {
@@ -756,7 +727,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        6480,
+        6704,
         192
       ],
       "parameters": {
@@ -796,7 +767,7 @@
       "typeVersion": 1.9,
       "onError": "continueRegularOutput",
       "position": [
-        4176,
+        4400,
         112
       ],
       "parameters": {
@@ -817,7 +788,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
       "typeVersion": 1,
       "position": [
-        3920,
+        4144,
         416
       ],
       "parameters": {

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- n8n templates: sticky notes rebuilt to the n8n template guidelines (one overview note, one note per
+  step containing all its nodes, no overlaps).
 - Agent skill installs the CLI from PyPI instead of cloning the repository and ships `env.example`.
 - README: install from PyPI; using the skill from Claude Code and Codex.
 - Skill: offers a test run with its cost before the first analysis; gives the DataForSEO sign-up link
