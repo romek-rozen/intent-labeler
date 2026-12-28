@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-28T12:00:35.684Z",
+        "reason": "brand palette: site/style.css takes its tokens from the Zwinnie media kit (comment at the top of :root), not a default choice"
+      }
+    ]
+  }
+}
