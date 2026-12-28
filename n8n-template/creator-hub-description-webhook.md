@@ -9,7 +9,7 @@ This template holds **two versions of the same workflow**, one under the other. 
 * **Lane B** uses HTTP Request nodes and needs no extra install.
 
 **Good to know**
-* A full run costs about $0.03 in API fees (DataForSEO about $0.029, OpenRouter about $0.001). SERP and grouping only: about $0.003.
+* A full run costs about $0.03 in API fees (DataForSEO about $0.029, OpenRouter about $0.001). SERP and grouping only: about $0.0035. Google results take 2-3 minutes per keyword: DataForSEO queues the query and resolves Google's redirect links.
 * The model only **groups** results. Every number is **counted** in Code nodes, so each figure can be recomputed by hand.
 
 ### Who's it for

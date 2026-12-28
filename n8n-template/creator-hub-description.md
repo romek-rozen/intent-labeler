@@ -3,7 +3,7 @@
 ### This n8n template reads Google's top 10 for every keyword in a Google Sheet and tells you what the results page actually wants: which search intents it serves, in what form, and how long the winning pages are.
 
 **Good to know**
-* A full run costs about $0.03 per keyword in API fees (DataForSEO about $0.029, OpenRouter about $0.001). SERP and grouping only: about $0.003.
+* A full run costs about $0.03 per keyword in API fees (DataForSEO about $0.029, OpenRouter about $0.001). SERP and grouping only: about $0.0035. Google results take 2-3 minutes per keyword: DataForSEO queues the query and resolves Google's redirect links.
 * The model runs in a Basic LLM Chain, which does not report its cost: check it in your OpenRouter activity.
 * The model only **groups** results. Every number is **counted** in Code nodes, so each figure in the sheet can be recomputed by hand.
 

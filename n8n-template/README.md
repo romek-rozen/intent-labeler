@@ -75,18 +75,23 @@ flowchart TD
 | `max_keywords` | 10 | keywords per run |
 | `system_prompt` | the library prompt | the grouping instructions; change with care |
 
-## Cost per keyword (measured September 2026)
+## Cost per keyword (measured September 2026, Google results December 2026)
 
 | Step | Price |
 |---|---|
-| Google top 10, live | $0.002 |
+| Google top 10, priority queue (2-3 minutes) | $0.0024 |
 | Read ten pages | about $0.0015 |
 | Search volume and 8 years of history | about $0.012 |
 | Traffic per URL | about $0.013 |
 | Grouping with `openai/gpt-6-luna` | about $0.001 |
 | **Full run** | **about $0.03** |
 
-SERP and grouping only (all switches off): about $0.003. The actual cost of every keyword is written to
+SERP and grouping only (all switches off): about $0.0035.
+
+Google results come through DataForSEO's priority queue with `resolve_goto_urls` on: Google returns
+results as `google.com/goto?url=...` redirects, and without resolving them the pages cannot be read.
+It needs version 1.7.1 or newer of the DataForSEO nodes (restart n8n after updating them). In the
+webhook template, lane B (HTTP Request) uses live mode with the same parameter: $0.004, about 2 minutes. The actual cost of every keyword is written to
 the sheet from the services' own answers.
 
 ## Sheet columns

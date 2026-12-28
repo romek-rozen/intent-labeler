@@ -87,7 +87,7 @@
       "typeVersion": 1,
       "position": [
         1120,
-        80
+        48
       ],
       "parameters": {}
     },
@@ -100,7 +100,7 @@
         192
       ],
       "parameters": {
-        "operation": "get-live-google-organic-serp-advanced",
+        "operation": "get-google-organic-serp-advanced",
         "keyword": "={{ $json.keyword }}",
         "location_name": "={{ $json.location_name }}",
         "language_name": "={{ $json.language_name }}",
@@ -109,7 +109,9 @@
         "browser_screen_width": "",
         "browser_screen_height": "",
         "browser_screen_resolution_ratio": "",
-        "people_also_ask_click_depth": ""
+        "people_also_ask_click_depth": "",
+        "priority": 2,
+        "resolve_goto_urls": true
       },
       "credentials": {
         "dataForSeoApi": {
@@ -127,7 +129,7 @@
         192
       ],
       "parameters": {
-        "jsCode": "// Organic top 10 plus People Also Ask, related searches and AI Overview as context. Costs are summed as reported by DataForSEO.\nconst kw = $('Loop over keywords').first().json;\nconst r = $input.first().json;\nconst task = (r.tasks || [])[0] || {};\nconst state = {\n  row_number: kw.row_number, keyword: kw.keyword, country_code: kw.country_code, language_code: kw.language_code, location_name: kw.location_name, language_name: kw.language_name,\n  results: [], features: { people_also_ask: [], related_searches: [], ai_overview: '', item_types: [] },\n  cost: { serp: Number(task.cost || 0), pages: 0, volume: 0, traffic: 0, model: 0 }, tokens: { in: 0, out: 0 }, demand: null, error: ''\n};\nif (task.status_code !== 20000) {\n  state.error = 'DataForSEO SERP: ' + (task.status_message || r.status_message || 'request failed');\n  return [{ json: state }];\n}\nconst res = (task.result || [])[0] || {};\nstate.features.item_types = res.item_types || [];\nfor (const it of res.items || []) {\n  if (it.type === 'organic' && state.results.length < 10) {\n    state.results.push({\n      result_id: 'r' + String(state.results.length + 1).padStart(2, '0'), rank: it.rank_group, url: it.url || '',\n      domain: String(it.domain || '').replace(/^www\\./, ''), title: it.title || '', description: String(it.description || '').slice(0, 220),\n      highlighted: (it.highlighted || []).slice(0, 4), digest: '', fetch_status: 'not_read', words: null, chars: null, elements: null, etv: null\n    });\n  } else if (it.type === 'people_also_ask') {\n    for (const q of it.items || []) if (q.title) state.features.people_also_ask.push(q.title);\n  } else if (it.type === 'related_searches') {\n    for (const q of it.items || []) if (q) state.features.related_searches.push(q);\n  } else if (it.type === 'ai_overview') {\n    state.features.ai_overview = [it.text || ''].concat((it.items || []).map(x => (x.title || '') + ' ' + (x.text || ''))).join(' ').slice(0, 4000);\n  }\n}\nif (!state.results.length) state.error = 'no organic results';\nreturn [{ json: state }];"
+        "jsCode": "// Organic top 10 plus People Also Ask, related searches and AI Overview as context. Costs are summed as reported by DataForSEO.\nconst kw = $('Loop over keywords').first().json;\nconst r = $input.first().json;\nconst task = (r.tasks || [])[0] || {};\nconst state = {\n  row_number: kw.row_number, keyword: kw.keyword, country_code: kw.country_code, language_code: kw.language_code, location_name: kw.location_name, language_name: kw.language_name,\n  results: [], features: { people_also_ask: [], related_searches: [], ai_overview: '', item_types: [] },\n  cost: { serp: Number(task.cost || 0), pages: 0, volume: 0, traffic: 0, model: 0 }, tokens: { in: 0, out: 0 }, demand: null, error: ''\n};\nif (task.status_code !== 20000) {\n  state.error = 'DataForSEO SERP: ' + (task.status_message || r.status_message || 'request failed');\n  return [{ json: state }];\n}\nconst res = (task.result || [])[0] || {};\nstate.features.item_types = res.item_types || [];\nfor (const it of res.items || []) {\n  if (it.type === 'organic' && state.results.length < 10) {\n    state.results.push({\n      result_id: 'r' + String(state.results.length + 1).padStart(2, '0'), rank: it.rank_group, url: String(it.url || '').replace(/([?&])srsltid=[^&#]*&?/, '$1').replace(/[?&]$/, ''),\n      domain: String(it.domain || '').replace(/^www\\./, ''), title: it.title || '', description: String(it.description || '').slice(0, 220),\n      highlighted: (it.highlighted || []).slice(0, 4), digest: '', fetch_status: 'not_read', words: null, chars: null, elements: null, etv: null\n    });\n  } else if (it.type === 'people_also_ask') {\n    for (const q of it.items || []) if (q.title) state.features.people_also_ask.push(q.title);\n  } else if (it.type === 'related_searches') {\n    for (const q of it.items || []) if (q) state.features.related_searches.push(q);\n  } else if (it.type === 'ai_overview') {\n    state.features.ai_overview = [it.text || ''].concat((it.items || []).map(x => (x.title || '') + ' ' + (x.text || ''))).join(' ').slice(0, 4000);\n  }\n}\nif (!state.results.length) state.error = 'no organic results';\nreturn [{ json: state }];"
       }
     },
     {
@@ -430,12 +432,12 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -16,
-        -864
+        16,
+        -1200
       ],
       "parameters": {
-        "content": "## Try it out!\n### This n8n template reads Google's top 10 for every keyword in a Google Sheet and tells you what the results page actually wants: which search intents it serves, in what form, and how long the winning pages are.\n\n**Good to know**\n* A full run costs about $0.03 per keyword in API fees (DataForSEO about $0.029, OpenRouter about $0.001). SERP and grouping only: about $0.003.\n* The model runs in a Basic LLM Chain, which does not report its cost: check it in your OpenRouter activity (about $0.001 per keyword with openai/gpt-6-luna).\n* The model only **groups** results. Every number is **counted** in Code nodes, so each figure in the sheet can be recomputed by hand.\n\n### Who's it for\nSEO specialists, content strategists and agencies who plan pages and briefs from real search results.\n\n### How it works\n* The verified DataForSEO nodes fetch Google's top 10 and, if switched on, reads every page, the search volume with seasonality and the traffic per URL.\n* A low-cost OpenRouter model groups the results into search intents and names the form each one expects.\n* Code nodes compute share of results and traffic per intent, reference length, content form, seasonality and warnings such as a mixed SERP or \"this query does not want an article\".\n* Results go to the Summary, Intents and Results tabs, with the cost of every keyword.\n\n### How to use\n1. Copy the template sheet (link in the Setup note) and paste its URL into **Config**.\n2. Add DataForSEO (HTTP Basic Auth), OpenRouter and Google Sheets credentials.\n3. Add keywords with country and language codes, then run.\n\n### Requirements\n* [DataForSEO](https://skq.pl/data4seo) account (affiliate link), OpenRouter API key, Google account\n\n### Customising this workflow\nSwitch page reading, search volume or traffic off in **Config**, pick another model or edit the prompt. The method is open source: github.com/romek-rozen/intent-labeler",
-        "height": 840,
+        "content": "## Try it out!\n### This n8n template reads Google's top 10 for every keyword in a Google Sheet and tells you what the results page actually wants: which search intents it serves, in what form, and how long the winning pages are.\n\n**Good to know**\n* A full run costs about $0.03 per keyword in API fees (DataForSEO about $0.029, OpenRouter about $0.001). SERP and grouping only: about $0.0035. Google results take 2-3 minutes per keyword: DataForSEO queues the query and resolves Google's redirect links.\n* The model runs in a Basic LLM Chain, which does not report its cost: check it in your OpenRouter activity (about $0.001 per keyword with openai/gpt-6-luna).\n* The model only **groups** results. Every number is **counted** in Code nodes, so each figure in the sheet can be recomputed by hand.\n\n### Who's it for\nSEO specialists, content strategists and agencies who plan pages and briefs from real search results.\n\n### How it works\n* The verified DataForSEO nodes fetch Google's top 10 and, if switched on, reads every page, the search volume with seasonality and the traffic per URL.\n* A low-cost OpenRouter model groups the results into search intents and names the form each one expects.\n* Code nodes compute share of results and traffic per intent, reference length, content form, seasonality and warnings such as a mixed SERP or \"this query does not want an article\".\n* Results go to the Summary, Intents and Results tabs, with the cost of every keyword.\n\n### How to use\n1. Copy the template sheet (link in the Setup note) and paste its URL into **Config**.\n2. Add DataForSEO (HTTP Basic Auth), OpenRouter and Google Sheets credentials.\n3. Add keywords with country and language codes, then run.\n\n### Requirements\n* [DataForSEO](https://skq.pl/data4seo) account (affiliate link), OpenRouter API key, Google account\n\n### Customising this workflow\nSwitch page reading, search volume or traffic off in **Config**, pick another model or edit the prompt. The method is open source: github.com/romek-rozen/intent-labeler",
+        "height": 1160,
         "width": 640
       }
     },
@@ -444,8 +446,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        672,
-        -864
+        688,
+        -1152
       ],
       "parameters": {
         "content": "## Setup (5 minutes)\n\n1. **Copy the sheet:** https://docs.google.com/spreadsheets/d/1jgeI2wWxi5eD2d89ztmebuPbdXxdeBEOK-HXDM6FJJE/copy\n2. Paste your copy's URL into **Config -> spreadsheet_url**.\n3. Credentials:\n   - **DataForSEO** - install the verified DataForSEO node once, then add a DataForSEO API credential with your API login and API password (dashboard -> API access). No account yet? https://skq.pl/data4seo\n   - **OpenRouter** - an OpenRouter credential on the OpenRouter Chat Model (openrouter.ai/keys)\n   - **Google Sheets OAuth2** - on the Read Keywords and Write nodes\n4. In the **Keywords** tab add keyword, country_code (2840 US, 2826 UK, 2616 PL, 2276 DE, 2250 FR, 2380 IT) and language_code (en, pl, de...). Leave **status** empty.\n5. **Execute workflow.** Each keyword gets status done or error, the time and its cost. To rerun a keyword, clear its status.",
@@ -459,11 +461,11 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1344,
-        -864
+        736,
+        -688
       ],
       "parameters": {
-        "content": "## Costs per keyword (measured Sept 2026)\n\n| Step | Price |\n|---|---|\n| Google top 10 (SERP, live) | $0.002 |\n| Read 10 pages (content parsing) | ~$0.0015 |\n| Search volume + 8 years of history | ~$0.012 |\n| Traffic per URL | ~$0.013 |\n| Grouping (openai/gpt-6-luna) | ~$0.001 |\n| **Full run** | **~$0.03** |\n\nSwitch steps off in **Config** (read_pages, search_volume, traffic) to pay less. SERP + model only: ~$0.003.\n\nOther low-cost models that kept the contract: deepseek/deepseek-v4.1-flash, nvidia/nemotron-3.5-lightning, google/gemma-4-26b-a4b-it, google/gemma-4-31b-it, qwen/qwen3.8-flash, xiaomi/mimo-v2.6-flash. Pick a model without heavy reasoning - grouping ten results does not need it. The Basic LLM Chain does not report the model cost; see it in your OpenRouter activity.",
+        "content": "## Costs per keyword (measured Sept 2026, SERP Dec 2026)\n\n- Google top 10 (SERP, priority queue, 2-3 minutes): $0.0024\n- Read 10 pages (content parsing): ~$0.0015\n- Search volume + 8 years of history: ~$0.012\n- Traffic per URL: ~$0.013\n- Grouping (openai/gpt-6-luna): ~$0.001 (not reported by the chain)\n- **Full run**: **~$0.03**\n\nSwitch steps off in **Config** (read_pages, search_volume, traffic) to pay less. SERP + model only: ~$0.0035.\n\nOther low-cost models that kept the contract: deepseek/deepseek-v4.1-flash, nvidia/nemotron-3.5-lightning, google/gemma-4-26b-a4b-it, google/gemma-4-31b-it, qwen/qwen3.8-flash, xiaomi/mimo-v2.6-flash. Pick a model without heavy reasoning - grouping ten results does not need it. The Basic LLM Chain does not report the model cost; see it in your OpenRouter activity.",
         "height": 400,
         "width": 712,
         "color": 7
@@ -474,8 +476,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4000,
-        -640
+        2432,
+        -800
       ],
       "parameters": {
         "content": "## How the numbers are counted\n\n- **coverage** - share of results that address the intent (a page can address several)\n- **share** - a result in k intents counts 1/k to each, so shares add up to 100%\n- **traffic_share** - from estimated traffic per URL; pages the database does not know are left out, never counted as zero\n- **reference_length_words** - median words of the dominant intent's pages; empty with a reason (insufficient_sample, spread_too_wide) when the sample cannot support a number\n- **seasonality_index** - best calendar month / worst, averaged over 3 years; 2 or more is clearly seasonal\n- **warnings** - mixed_serp, consider_separate_pages, traffic_disagrees, serp_does_not_want_an_article, unassigned_results\n\nPages under 150 words are marked thin (JavaScript shell or bot wall) and are left out of lengths; the model still groups them from title and snippet.",
@@ -508,7 +510,7 @@
         -112
       ],
       "parameters": {
-        "content": "## 2. Collect SERP, page and demand data from DataForSEO\nGoogle top 10, then - if switched on in Config - every page as markdown (words, a 400-character digest, tables, lists, images, video), search volume with 8 years of monthly history, and traffic per URL. Each step records its cost as reported by DataForSEO.\n\n[Read more about the DataForSEO SERP API](https://docs.dataforseo.com/v3/serp/google/organic/live/advanced/) - [OnPage content parsing](https://docs.dataforseo.com/v3/on_page/content_parsing/live/) - [Labs keyword overview](https://docs.dataforseo.com/v3/dataforseo_labs/google/keyword_overview/live/)",
+        "content": "## 2. Collect SERP, page and demand data from DataForSEO\nGoogle top 10, then - if switched on in Config - every page as markdown (words, a 400-character digest, tables, lists, images, video), search volume with 8 years of monthly history, and traffic per URL. Each step records its cost as reported by DataForSEO.\n\n[Read more about the DataForSEO SERP API](https://docs.dataforseo.com/v3/serp/google/organic/task_post/) - [OnPage content parsing](https://docs.dataforseo.com/v3/on_page/content_parsing/live/) - [Labs keyword overview](https://docs.dataforseo.com/v3/dataforseo_labs/google/keyword_overview/live/)",
         "height": 520,
         "width": 2620,
         "color": 7
@@ -549,8 +551,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2240,
-        -848
+        1536,
+        -944
       ],
       "parameters": {
         "content": "## Example output\n![](https://romek-rozen.github.io/intent-labeler/og-image.png#full-width)\n\nThe same method as a browser playground with full reports: [romek-rozen.github.io/intent-labeler](https://romek-rozen.github.io/intent-labeler/) - see the example for [\"seo agency london\"](https://romek-rozen.github.io/intent-labeler/examples/seo-agency-london.html).",

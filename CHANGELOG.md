@@ -10,6 +10,10 @@
   URLs. They now appear in country markets too (10 of 10 results for PL and US on 2026-12-28) and
   following them from the client resolved only 1 of 10. Google's `srsltid` click identifier is removed
   from result URLs. Same in the site playground.
+- n8n templates: the DataForSEO SERP node uses the priority queue with `resolve_goto_urls`
+  (needs the DataForSEO nodes 1.7.1+); the HTTP Request lane of the webhook stays live with the same
+  parameter and a 300 s timeout; `srsltid` is removed from result URLs. Tested on the webhook:
+  134 s and $0.0024 (nodes), 117 s and $0.004 (HTTP), no redirect left in either.
 - Agent skill (`skills/intent-labeler/`) for Claude Code and other coding agents: setup, running the
   CLI, reading `analysis.json`. Tests keep its flags, warning codes and variables in step with the code.
 - `serp_source`: Google redirect URLs (`google.com/goto?url=...`) in organic results are resolved to
