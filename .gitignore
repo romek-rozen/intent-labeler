@@ -11,3 +11,4 @@ dist/
 _site/
 .run-models.*
 .run-new.sh
+.impeccable/

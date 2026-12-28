@@ -58,8 +58,8 @@ Rules:
 
 `site/` is the GitHub Pages site (see `site/README.md`). The playground in `site/app.js` mirrors the
 contract and the coverage/share rules in JavaScript - when you change those in Python, change them
-there too. Never put an API key in the site. Page styles follow the checks in `.impeccable/config.json`
-(contrast, no one-sided accent bars); an ignore there needs a written reason.
+there too. Never put an API key in the site. Keep text contrast at WCAG AA (4.5:1) and do not use
+one-sided accent bars on boxes.
 
 Public playground results are sent to an n8n webhook (`COLLECT_URL` in `site/app.js`) that validates them and stores them in the data table `intent_labeler_contributions`;
 see `site/README.md`. The webhook accepts only the site's origin and has two bot traps (honeypot field,
